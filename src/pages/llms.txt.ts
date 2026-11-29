@@ -2,6 +2,7 @@
 // (ChatGPT, Gemini, Perplexity...). La carta se genera desde menu.json.
 import type { APIRoute } from 'astro';
 import { BUSINESS, SITE_URL, menuAsText } from '@/data/business';
+import { FAQS } from '@/data/faq';
 
 export const GET: APIRoute = () => {
   const text = `# ${BUSINESS.name}
@@ -32,6 +33,10 @@ export const GET: APIRoute = () => {
 - Pollo asado (entero o medio).
 - Camperos malagueños: muchas variedades, como el Kome Kome, el Yankee o el Como una cabra.
 - Burgers, entrepanes (serranito, shawarma), patatas para compartir y ensaladas.
+
+## Preguntas frecuentes
+
+${FAQS.map((f) => `- ${f.question} ${f.answer}`).join('\n')}
 
 ## Carta (precios en euros, IVA incluido)
 
