@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Button from '../components/Button.astro';
 import Reviews from '@/components/Reviews.astro';
+import Faq from '@/components/Faq.astro';
 import rawMenu from '@/data/menu.json';
 import { ORDER_URL } from '@/data/site';
 
@@ -531,5 +532,7 @@ function normalizeItem(it: Item): ProcessedItem {
   </script>
 
   <Reviews />
+
+  <Faq />
 
 </BaseLayout>
