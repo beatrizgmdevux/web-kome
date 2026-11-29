@@ -5,8 +5,8 @@ import Reviews from '@/components/Reviews.astro';
 import rawMenu from '@/data/menu.json';
 import { ORDER_URL } from '@/data/site';
 
-const pageTitle = "Kome Kome";
-const pageDescription = "Descubre nuestro pollo asado y los mejores camperos de Málaga en Asador Kome Kome, ubicado en Torremolinos.";
+const pageTitle = "Asador de pollos y camperos en Torremolinos | Kome Kome";
+const pageDescription = "Pollo asado, camperos malagueños y burgers en Torremolinos, junto al Parque de la Batería. Pide online y recoge en Asador Kome Kome.";
 
 const categoryLabels: Record<string, string> = {
   'Nuestros camperos': 'Camperos', 'Ensaladas de la huerta': 'Ensaladas',
@@ -191,11 +191,13 @@ function normalizeItem(it: Item): ProcessedItem {
 }
 ---
 
-<BaseLayout title={pageTitle} description={pageDescription}>
+<BaseLayout title={pageTitle} description={pageDescription} withMenuSchema>
   <section class="hero hero--product" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <p class="eyebrow">Kome Kome · Torremolinos</p>
-      <h1 id="hero-title">Tu próximo<br />antojo está aquí.</h1>
+      <h1 id="hero-title">
+        <span class="eyebrow">Asador de pollos Kome Kome · Torremolinos</span>
+        <span class="hero-title__slogan">Tu próximo<br />antojo está aquí.</span>
+      </h1>
       <p class="hero-description">Camperos bien cargados, burgers y pollo asado. Pide online y ven a recogerlo junto al Parque de la Batería.</p>
       <div class="hero-actions">
         <Button href={ORDER_URL} variant="primary" target="_blank" rel="noopener" children="Pedir online ↗" />

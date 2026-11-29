@@ -10,6 +10,10 @@
   gap: clamp(2rem, 5vw, 5rem);
   padding-block: clamp(2rem, 5vw, 4rem);
   h1 { margin: 0 0 1.25rem; font-size: clamp(2.5rem, 4.5vw, 4.5rem); line-height: 1.08; letter-spacing: .02em; }
+  // El H1 incluye la etiqueta "Asador de pollos Kome Kome · Torremolinos" para
+  // SEO, pero se ve igual que antes: etiqueta pequeña encima y eslogan grande.
+  h1 .eyebrow { display: block; font-family: $font-family-main; line-height: 1.6; }
+  h1 .hero-title__slogan { display: block; }
   .hero-description { max-width: 460px; line-height: 1.7; }
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; .btn { margin-top: .5rem; font-weight: 700; } }

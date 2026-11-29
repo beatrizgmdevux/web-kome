@@ -1,0 +1,148 @@
+// Datos del negocio en un único sitio. Se usan para los datos estructurados
+// (schema.org) que leen Google y las herramientas de IA, y para /llms.txt.
+// Si cambia el horario, el teléfono o la dirección, cámbialo aquí y en el
+// Footer para que todo coincida.
+import rawMenu from '@/data/menu.json';
+import { ORDER_URL } from '@/data/site';
+
+export const SITE_URL = 'https://asadorkomekome.netlify.app';
+
+export const BUSINESS = {
+  name: 'Asador Kome Kome',
+  alternateName: 'Asador de pollos Kome Kome',
+  description:
+    'Asador de pollos en Torremolinos (Málaga): pollo asado, camperos malagueños, burgers, entrepanes y ensaladas. Pedidos online para recoger en el local, junto al Parque de la Batería. Sin reparto a domicilio.',
+  telephone: '+34952376259',
+  telephoneDisplay: '952 37 62 59',
+  email: 'hamburgueseria.komekome20@gmail.com',
+  street: 'Avenida del Carmelo, 21',
+  locality: 'Torremolinos',
+  region: 'Málaga',
+  postalCode: '29620',
+  country: 'ES',
+  latitude: 36.6146154,
+  longitude: -4.5090629,
+  mapsUrl: 'https://www.google.com/maps/place/Asador+de+pollos+Kome+Kome/@36.6146154,-4.5090629,17z/data=!4m6!3m5!1s0xd72fb8856eebdc1:0xf399a48f9f5e2c92!8m2!3d36.6146154!4d-4.5090629!16s%2Fg%2F1q5bp42zn',
+  instagram: 'https://www.instagram.com/komekomehamb/',
+  orderUrl: ORDER_URL,
+  // Horario: miércoles a sábado mediodía y noche, domingo solo mediodía.
+  hours: [
+    { days: ['Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '12:00', closes: '16:00' },
+    { days: ['Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '20:00', closes: '23:00' },
+    { days: ['Sunday'], opens: '12:00', closes: '16:00' },
+  ],
+  hoursText: 'Miércoles a sábado de 12:00 a 16:00 y de 20:00 a 23:00. Domingo de 12:00 a 16:00. Lunes y martes cerrado.',
+};
+
+type Price = string | Record<string, string>;
+type MenuItem = { name: string; price: Price; description?: string };
+type MenuCategory = { description?: string; items: MenuItem[] };
+
+const menu = rawMenu as Record<string, MenuCategory>;
+
+/** "6,20€" -> "6.20" */
+const toNumber = (p: string) => p.replace(/[^\d,.]/g, '').replace(',', '.');
+
+const offers = (price: Price) =>
+  typeof price === 'string'
+    ? { '@type': 'Offer', price: toNumber(price), priceCurrency: 'EUR' }
+    : Object.entries(price).map(([size, p]) => ({
+        '@type': 'Offer',
+        name: size,
+        price: toNumber(p),
+        priceCurrency: 'EUR',
+      }));
+
+/** La carta completa como schema.org/Menu, generada desde menu.json. */
+export function menuSchema() {
+  return {
+    '@type': 'Menu',
+    '@id': `${SITE_URL}/#carta`,
+    name: 'Carta de Asador Kome Kome',
+    url: `${SITE_URL}/#carta`,
+    inLanguage: 'es',
+    hasMenuSection: Object.entries(menu).map(([section, cat]) => ({
+      '@type': 'MenuSection',
+      name: section,
+      ...(cat.description ? { description: cat.description } : {}),
+      hasMenuItem: cat.items.map((item) => ({
+        '@type': 'MenuItem',
+        name: item.name,
+        ...(item.description ? { description: item.description } : {}),
+        offers: offers(item.price),
+      })),
+    })),
+  };
+}
+
+/** Ficha del restaurante (schema.org/Restaurant). */
+export function restaurantSchema({ withMenu = false } = {}) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': ['Restaurant', 'FastFoodRestaurant'],
+    '@id': `${SITE_URL}/#restaurante`,
+    name: BUSINESS.name,
+    alternateName: BUSINESS.alternateName,
+    description: BUSINESS.description,
+    url: `${SITE_URL}/`,
+    logo: `${SITE_URL}/NuevoLogoBlack640px.png`,
+    image: [`${SITE_URL}/pollo.jpg`, `${SITE_URL}/products/yankee-960.webp`],
+    telephone: BUSINESS.telephone,
+    email: BUSINESS.email,
+    priceRange: '€',
+    servesCuisine: ['Pollo asado', 'Camperos', 'Hamburguesas', 'Comida rápida', 'Comida española'],
+    acceptsReservations: false,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: BUSINESS.street,
+      addressLocality: BUSINESS.locality,
+      addressRegion: BUSINESS.region,
+      postalCode: BUSINESS.postalCode,
+      addressCountry: BUSINESS.country,
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: BUSINESS.latitude,
+      longitude: BUSINESS.longitude,
+    },
+    hasMap: BUSINESS.mapsUrl,
+    areaServed: { '@type': 'City', name: 'Torremolinos' },
+    openingHoursSpecification: BUSINESS.hours.map((h) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: h.days,
+      opens: h.opens,
+      closes: h.closes,
+    })),
+    sameAs: [BUSINESS.instagram, BUSINESS.mapsUrl],
+    potentialAction: {
+      '@type': 'OrderAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: BUSINESS.orderUrl,
+        inLanguage: 'es',
+        actionPlatform: [
+          'https://schema.org/DesktopWebPlatform',
+          'https://schema.org/MobileWebPlatform',
+        ],
+      },
+      deliveryMethod: 'https://schema.org/OnSitePickup',
+    },
+    hasMenu: withMenu ? menuSchema() : `${SITE_URL}/#carta`,
+  };
+}
+
+/** Texto plano de la carta, para /llms.txt. */
+export function menuAsText() {
+  return Object.entries(menu)
+    .map(([section, cat]) => {
+      const lines = cat.items.map((item) => {
+        const price =
+          typeof item.price === 'string'
+            ? item.price
+            : Object.entries(item.price).map(([s, p]) => `${s} ${p}`).join(' / ');
+        return `- ${item.name}: ${price}${item.description ? ` (${item.description})` : ''}`;
+      });
+      return `### ${section}\n\n${lines.join('\n')}`;
+    })
+    .join('\n\n');
+}

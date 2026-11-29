@@ -2,13 +2,21 @@
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import CookieBanner from "../components/CookieBanner.astro";
-import ClosureModal from "../components/ClosureModal.astro";
+import { SITE_URL, restaurantSchema } from "@/data/business";
 import '@/scss/main.scss';
 import Reviews from "@/components/Reviews.astro";
-const { title, description} = Astro.props;
+interface Props {
+  title: string;
+  description: string;
+  /** true en la portada: incluye la carta completa en los datos estructurados */
+  withMenuSchema?: boolean;
+  /** false para páginas que no deben aparecer en Google */
+  index?: boolean;
+}
+const { title, description, withMenuSchema = false, index = true } = Astro.props;
 
-// URL base del sitio web
-const siteUrl = "https://asadorkomekome.netlify.app";
+// URL base del sitio web (si algún día hay dominio propio, se cambia en src/data/business.ts)
+const siteUrl = SITE_URL;
 
 // URL de la página actual dinámica
 const currentUrl = siteUrl + Astro.url.pathname;
@@ -28,6 +36,8 @@ const defaultImage = siteUrl + "/pollo.jpg";
     <!-- Título y descripción -->
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={currentUrl} />
+    {!index && <meta name="robots" content="noindex, follow" />}
 
     <!-- Favicon -->
     <link rel="icon" href="/NuevoLogoBlack250px.png" type="image/x-icon">
@@ -56,6 +66,8 @@ const defaultImage = siteUrl + "/pollo.jpg";
     <meta property="og:image:height" content="630" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={currentUrl} />
+    <meta property="og:site_name" content="Asador Kome Kome" />
+    <meta property="og:locale" content="es_ES" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -64,28 +76,14 @@ const defaultImage = siteUrl + "/pollo.jpg";
     <meta name="twitter:image" content={defaultImage} />
     <meta name="twitter:url" content={currentUrl} />
 
-  
-    <!-- Schema.org JSON-LD para comida rápida -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FastFoodRestaurant",
-      "name": "Asador Kome Kome",
-      "image": ["{https://asadorkomekome.netlify.app/pollo.jpg}"],
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Avenida del Carmelo, 21",
-        "addressLocality": "Málaga",
-        "postalCode": "29620",
-        "addressCountry": "ES"
-      },
-      "telephone": "+34 952 376 259",
-      "url": "https://asadorkomekome.netlify.app/",
-      "servesCuisine": "Pollo asado, camperos, hamburguesas, comida casera",
-      "priceRange": "€"
-    }
-    </script>
-  
+
+    <!--
+      Datos estructurados schema.org (Restaurant + carta). Los leen Google
+      y las herramientas de IA. Se generan desde src/data/business.ts y
+      src/data/menu.json, así que no hay que tocarlos aquí.
+    -->
+    <script type="application/ld+json" set:html={JSON.stringify(restaurantSchema({ withMenu: withMenuSchema }))} />
+
   </head>
   <body>
     <header class="site-header" id="site-header">
@@ -101,18 +99,13 @@ const defaultImage = siteUrl + "/pollo.jpg";
 
     <CookieBanner />
 
-    <!--
-      Aviso de cierre por vacaciones. Para reutilizarlo en el futuro
-      (otro cierre, otras fechas), solo hay que cambiar estas 6 props:
-      no hace falta tocar ClosureModal.astro para nada.
-    -->
-    <ClosureModal
-      id="vacaciones-2026-10"
-      title="¡Estamos de vacaciones!"
-      message={"Del 26 de septiembre al 6 de octubre permaneceremos cerrados, ambos incluidos. Volvemos el miércoles 7 de octubre con las pilas cargadas 🔋"}
-      startDate="2026-09-26T09:00:00+02:00"
-      endDate="2026-10-07T09:00:00+02:00"
-    />
+    {/*
+      Aviso de cierre por vacaciones (ClosureModal). Retirado tras el cierre
+      de octubre de 2026 para que Google no siga leyendo el texto antiguo.
+      Para un cierre futuro, importa ClosureModal y añade aquí:
+      ClosureModal con id="vacaciones-AAAA-MM", title, message, startDate y endDate
+      (ver instrucciones en src/components/ClosureModal.astro).
+    */}
 
     <!-- Altura real del header expuesta a CSS -->
     <script is:inline>
