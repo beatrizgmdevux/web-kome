@@ -1,83 +1,88 @@
 ---
 import { ORDER_URL } from '../data/site';
+import { BUSINESS } from '../data/business';
 const isContact = Astro.url.pathname.startsWith('/contacto');
 const isHome = Astro.url.pathname === '/';
 ---
 <nav class="primary-nav" aria-label="Navegación principal">
   <div class="site-header__inner">
     <a class="site-logo" href="/">
-      <img src="/NuevoLogoWhite250px.png" alt="Kome Kome" />
+      <img src="/NuevoLogoWhite250px.png" alt="Kome Kome, ir a inicio" />
     </a>
 
-    <a class="header-order" href={ORDER_URL} target="_blank" rel="noopener">Pedir online <span aria-hidden="true">↗</span></a>
+    <a class="header-order" href={ORDER_URL} target="_blank" rel="noopener">Pedir online <span aria-hidden="true">↗</span><span class="sr-only"> (se abre en otra pestaña)</span></a>
 
-    <!-- Botón hamburguesa (visible en móvil) -->
-    <button class="nav-toggle" aria-controls="site-nav" aria-expanded="false">
-      <span class="nav-toggle__bar"></span>
-      <span class="nav-toggle__bar"></span>
-      <span class="nav-toggle__bar"></span>
-      <span class="sr-only">Abrir menú</span>
+    <!-- Botón del menú (visible en móvil y tableta) -->
+    <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">
+      <span class="nav-toggle__bar" aria-hidden="true"></span>
+      <span class="nav-toggle__bar" aria-hidden="true"></span>
+      <span class="nav-toggle__bar" aria-hidden="true"></span>
+      <span class="sr-only" data-toggle-label>Abrir menú</span>
     </button>
 
-    <!-- Navegación -->
+    <!-- Navegación: barra en escritorio, panel a pantalla completa en móvil -->
     <div id="site-nav" class="site-nav" data-open="false">
       <ul class="site-nav__list">
-        <li><a href="/" aria-current={isHome ? "page" : undefined}>Inicio</a></li>
-        <li><a href="/#carta">Carta</a></li>
-        <li><a href="/contacto/" aria-current={isContact ? "page" : undefined}>Contacto</a></li>
+        <li style="--i: 0"><a href="/" aria-current={isHome ? "page" : undefined}>Inicio</a></li>
+        <li style="--i: 1"><a href="/#carta">Carta</a></li>
+        <li style="--i: 2"><a href="/contacto/" aria-current={isContact ? "page" : undefined}>Contacto</a></li>
       </ul>
+      <div class="site-nav__extra" style="--i: 3">
+        <a class="site-nav__order" href={ORDER_URL} target="_blank" rel="noopener">Pedir para recoger <span aria-hidden="true">↗</span><span class="sr-only"> (se abre en otra pestaña)</span></a>
+        <a class="site-nav__tel" href={`tel:${BUSINESS.telephone}`}>Llamar al {BUSINESS.telephoneDisplay}</a>
+        <p class="site-nav__hours">Miércoles a sábado de 12:00 a 16:00 y de 20:00 a 23:00. Domingo de 12:00 a 16:00.</p>
+      </div>
     </div>
   </div>
 </nav>
 
-<!-- overlay para “pegar” el panel al header y cerrar al tocar fuera -->
+<!-- Fondo oscurecido (solo tableta: en móvil el panel ocupa toda la pantalla) -->
 <div class="nav-overlay" data-open="false" aria-hidden="true"></div>
 
 <script is:inline>
+(function () {
   const btn = document.querySelector('.nav-toggle');
   const nav = document.getElementById('site-nav');
   const overlay = document.querySelector('.nav-overlay');
-  const sr  = btn?.querySelector('.sr-only');
-
-  function setButtonLabels(open) {
-    const label = open ? 'Cerrar' : 'Abrir menú';
-    btn?.setAttribute('aria-expanded', String(open));
-    btn?.setAttribute('aria-label', label);
-    btn?.setAttribute('title', label);
-    if (sr) sr.textContent = label;
-  }
-
-  function toggleNav(force) {
-    const open = (typeof force === 'boolean') ? force : (nav.dataset.open !== 'true');
-    nav.dataset.open = String(open);
-    nav.inert = !open && !matchMedia('(min-width: 1024px)').matches;
-    overlay?.setAttribute('data-open', String(open));
-    setButtonLabels(open);
-    // bloquear scroll de fondo cuando abrimos
-    document.documentElement.classList.toggle('no-scroll', open);
-  }
-
+  const label = btn?.querySelector('[data-toggle-label]');
+  if (!btn || !nav) return;
   const desktop = matchMedia('(min-width: 1024px)');
-  const syncNav = () => {
-    toggleNav(false);
-    nav.inert = !desktop.matches;
-  };
-  desktop.addEventListener('change', syncNav);
-  syncNav();
+  const isOpen = () => nav.dataset.open === 'true';
+  const focusables = () => [btn, ...nav.querySelectorAll('a[href], button:not([disabled])')];
 
-  btn?.addEventListener('click', () => toggleNav());
+  function setOpen(open, { restoreFocus = false } = {}) {
+    nav.dataset.open = String(open);
+    nav.inert = !open && !desktop.matches;
+    overlay?.setAttribute('data-open', String(open));
+    btn.setAttribute('aria-expanded', String(open));
+    if (label) label.textContent = open ? 'Cerrar menú' : 'Abrir menú';
+    // Bloquea el scroll de fondo (la portada usa body o la ventana según la propuesta).
+    document.documentElement.classList.toggle('no-scroll', open);
+    document.body.classList.toggle('no-scroll', open);
+    if (open) requestAnimationFrame(() => nav.querySelector('a')?.focus({ preventScroll: true }));
+    else if (restoreFocus) btn.focus();
+  }
 
-  // Cerrar con tecla ESC
+  desktop.addEventListener('change', () => setOpen(false));
+  setOpen(false);
+
+  btn.addEventListener('click', () => setOpen(!isOpen(), { restoreFocus: true }));
+  overlay?.addEventListener('click', () => setOpen(false, { restoreFocus: true }));
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') toggleNav(false);
+    if (!isOpen()) return;
+    if (e.key === 'Escape') { e.preventDefault(); setOpen(false, { restoreFocus: true }); return; }
+    // Mantiene el foco dentro del menú abierto (botón + enlaces del panel).
+    if (e.key === 'Tab') {
+      const items = focusables();
+      const i = items.indexOf(document.activeElement);
+      const next = e.shiftKey ? (i <= 0 ? items.length - 1 : i - 1) : (i === items.length - 1 || i === -1 ? 0 : i + 1);
+      e.preventDefault();
+      items[next].focus();
+    }
   });
 
-  // Cerrar al pulsar en overlay
-  overlay?.addEventListener('click', () => toggleNav(false));
-
-  // Cerrar al hacer click en cualquier enlace del menú
-  nav?.addEventListener('click', (e) => {
-    const a = e.target.closest('a');
-    if (a) toggleNav(false);
-  });
+  // Al elegir un enlace se cierra el panel y se deja que el navegador siga el enlace.
+  nav.addEventListener('click', (e) => { if (e.target.closest('a') && !desktop.matches) setOpen(false); });
+})();
 </script>
