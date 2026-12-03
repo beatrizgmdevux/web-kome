@@ -55,37 +55,36 @@
   }
 }
 
-/* === Panel de navegación (mobile) === */
-/* === Panel de navegación (mobile) === */
+/* === Panel de navegación (móvil y tableta) ===
+ * Ocupa de la cabecera hacia abajo, en el mismo tono oscuro, para que se lea
+ * como continuación de la cabecera. Se despliega con clip-path (220ms) y los
+ * enlaces entran escalonados. Con movimiento reducido solo hay fundido. */
+$nav-ease: cubic-bezier(0.23, 1, 0.32, 1);
+
 .site-nav {
   position: fixed;
-  top: var(--header-h, #{$header-h}); /* 👈 pegado al header real */
+  top: var(--header-h, #{$header-h});
   left: 0;
   right: 0;
+  bottom: 0;
   z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: $color-black;
+  border-top: 1px solid rgba($color-white, .1);
 
-  /* Full-width sheet */
-  inline-size: 100%;
-  max-inline-size: none;
-
-  /* Cerrado (animación sutil desde arriba) */
   visibility: hidden;
-  opacity: 0;
-  transform: translateY(-8px);
-  pointer-events: none;
-  transition: opacity .18s ease, transform .18s ease;
-
-  /* Estética del panel */
-  background: $color-white;
-  border-top: 1px solid rgba($color-dark-bg, .12);
-  box-shadow: 0 10px 30px rgba(0,0,0,.12);
-  padding: $space-4;
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 220ms $nav-ease, visibility 0s linear 220ms;
 
   &[data-open="true"] {
     visibility: visible;
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
+    clip-path: inset(0 0 0 0);
+    transition: clip-path 260ms $nav-ease, visibility 0s;
   }
 
   &__list {
@@ -93,47 +92,95 @@
     margin: 0;
     padding: 0;
     display: grid;
-    gap: $space-3;
+
+    li { border-bottom: 1px solid rgba($color-white, .14); }
 
     a {
-      font-family: $font-family-main;
-      font-size: 20px;
-      padding: .5rem .75rem;
-      border-radius: .5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      padding: .5rem 0;
+      font-family: $font-family-heading;
+      text-transform: uppercase;
+      font-size: clamp(2rem, 9vw, 2.75rem);
+      line-height: 1;
+      letter-spacing: .01em;
+      color: $color-white;
       text-decoration: none;
-      color: $color-black;
+      transition: color 160ms ease;
 
-      &:hover,
-      &:focus-visible {
-        background: rgba($color-black, .06);
-        text-decoration: none;
-      }
+      &::after { content: '→'; font-family: $font-family-main; font-size: 1.25rem; color: rgba($color-white, .5); transition: transform 200ms $nav-ease; }
+      @media (hover: hover) { &:hover { color: $color-primary; &::after { transform: translateX(4px); } } }
+      &:focus-visible { @include focus-ring; }
+      &:active { opacity: .8; }
 
-      &.active,
-      &[aria-current="page"] {
-        color: $color-primary-text;
-        box-shadow: inset 0 -2px 0 $color-primary;
-      }
+      &[aria-current="page"] { color: $color-primary; &::after { color: $color-primary; } }
     }
   }
-}
 
-/* Overlay para oscurecer el fondo y dar “pegado” visual */
-.nav-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba($color-black, .45);
-  backdrop-filter: blur(2px);
-  z-index: 1000; /* por debajo de .site-nav (1001) pero por encima del contenido */
+  &__extra {
+    margin-top: auto;
+    display: grid;
+    gap: .75rem;
+  }
+  &__order {
+    display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 52px; margin: 0;
+    border-radius: 6px; background: $color-primary; color: $color-black; font-weight: 700; text-decoration: none;
+    transition: background-color 160ms ease, transform 160ms $nav-ease;
+    &:active { transform: scale(.97); }
+    &:focus-visible { @include focus-ring; }
+  }
+  &__tel {
+    display: flex; align-items: center; justify-content: center; min-height: 48px;
+    border: 1px solid rgba($color-white, .5); border-radius: 6px;
+    color: $color-white; font-weight: 700; text-decoration: none; font-variant-numeric: tabular-nums;
+    &:focus-visible { @include focus-ring; }
+  }
+  &__hours { margin: .25rem 0 0; font-size: .875rem; line-height: 1.5; color: rgba($color-white, .72); text-align: center; }
 
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .18s ease;
-  &[data-open="true"] {
+  /* Entrada escalonada de los enlaces */
+  &__list li, &__extra {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 200ms $nav-ease, transform 200ms $nav-ease;
+  }
+  &[data-open="true"] &__list li, &[data-open="true"] &__extra {
     opacity: 1;
-    pointer-events: auto;
+    transform: none;
+    transition-duration: 280ms;
+    transition-delay: calc(60ms + var(--i, 0) * 40ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    clip-path: none;
+    opacity: 0;
+    transition: opacity 150ms ease, visibility 0s linear 150ms;
+    &[data-open="true"] { opacity: 1; clip-path: none; transition: opacity 150ms ease, visibility 0s; }
+    &__list li, &__extra, &[data-open="true"] &__list li, &[data-open="true"] &__extra { transform: none; transition: none; opacity: 1; }
   }
 }
+
+/* Tableta: el panel no ocupa todo el ancho y el resto se oscurece */
+@include mq-tablet {
+  .site-nav { left: auto; width: min(420px, 100%); box-shadow: -20px 0 40px rgba(0, 0, 0, .25); }
+}
+.nav-overlay {
+  position: fixed;
+  inset: var(--header-h, #{$header-h}) 0 0 0;
+  background: rgba($color-black, .5);
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+  &[data-open="true"] { opacity: 1; pointer-events: auto; }
+  @include mq-mobile { display: none; }
+}
+
+/* Botón: las tres barras forman una X */
+.nav-toggle__bar { transition: transform 220ms $nav-ease, opacity 160ms ease; }
+.nav-toggle:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) { .nav-toggle__bar { transition: none; } }
 
 /* === Desktop === */
 @include mq-desktop {
@@ -182,6 +229,10 @@
   }
 
   .nav-overlay { display: none; }
+  .site-nav { clip-path: none; overflow: visible; display: block; border-top: 0; transition: none; bottom: auto; }
+  .site-nav__list li { opacity: 1; transform: none; border-bottom: 0; transition: none; }
+  .site-nav__list a { display: inline; min-height: 0; padding: .5rem .75rem; text-transform: none; font-family: $font-family-main; letter-spacing: 0; line-height: normal; &::after { content: none; } }
+  .site-nav__extra { display: none; }
 }
 .header-order {
   justify-self: end;
