@@ -23,23 +23,24 @@ const fromMenu = (category: string, name: string) => {
 
 // Camperos destacados (los de más margen van primero).
 const camperoPicks = [
-  { name: 'Kome Kome', label: 'Campero Kome Kome', image: 'campero-kome', alt: 'Campero Kome Kome cortado: pollo asado, york, queso, hamburguesa, lechuga y tomate' },
-  { name: 'Como una cabra!!', label: 'Como una cabra', image: 'campero-cabra', alt: 'Campero Como una cabra con pollo asado, mermelada de bacon y queso de cabra' },
-].map(p => ({ ...p, ...fromMenu('Nuestros camperos', p.name) }));
+  { name: 'Kome Kome', label: 'Campero Kome Kome', image: 'campero-kome', alt: 'Campero Kome Kome cortado: pollo asado, york, queso, hamburguesa, lechuga y tomate', category: undefined as string | undefined },
+  { name: 'Como una cabra!!', label: 'Burger Como una cabra', image: 'burger-cabra', alt: 'Burger Como una cabra con queso de cabra a la plancha y cebolla caramelizada', category: 'Burgers' },
+].map(p => ({ ...p, href: p.category ? '#burgers' : '#nuestros-camperos', ...fromMenu(p.category ?? 'Nuestros camperos', p.name) }));
 const camperoCount = rawMenu['Nuestros camperos'].items.length;
 const komeKome = fromMenu('Nuestros camperos', 'Kome Kome');
 const railPicks = [
-  { name: 'Yankee', label: 'Yankee', image: 'campero-yankee', alt: 'Campero Yankee con pulled pork y col lombarda' },
+  { name: 'Yankee', label: 'Yankee', image: 'campero-yankee', alt: 'Campero Yankee con pulled pork y col lombarda', category: undefined as string | undefined },
   { name: 'Como una cabra!!', label: 'Como una cabra', image: 'campero-cabra', alt: 'Campero Como una cabra con queso de cabra' },
-  { name: 'Kome Kome', label: 'Kome Kome', image: 'campero-kome', alt: 'Campero Kome Kome cortado por la mitad' },
-].map(p => ({ ...p, ...fromMenu('Nuestros camperos', p.name) }));
+  { name: 'Como una cabra!!', label: 'Burger Como una cabra', image: 'burger-cabra', alt: 'Burger Como una cabra con queso de cabra a la plancha y cebolla caramelizada', category: 'Burgers' },
+].map(p => ({ ...p, href: p.category ? '#burgers' : '#nuestros-camperos', ...fromMenu(p.category ?? 'Nuestros camperos', p.name) }));
 const yankee = fromMenu('Nuestros camperos', 'Yankee');
 const medioPollo = fromMenu('Nuestro fuerte', '1/2 Pollo asado');
 const polloEntero = fromMenu('Nuestro fuerte', 'Pollo asado');
 
 // Foto de cada categoría de la carta (en /public/fotos).
 const CAT_PHOTOS: Record<string, { src: string; alt: string }> = {
-  'Nuestros camperos': { src: 'campero-plato', alt: 'Campero de pollo asado cortado por la mitad en un plato' },
+  'Nuestros camperos': { src: 'campero-carta', alt: 'Campero tostado a la plancha cortado por la mitad, relleno de carne, lechuga y tomate' },
+  'Entrepanes': { src: 'rollo-pollo', alt: 'Rollo de pollo asado con lechuga y tomate, envuelto en papel de aluminio' },
   'Para compartir': { src: 'patatas-gochas', alt: 'Patatas gochas con pulled pork, cheddar y jalapeños' },
   'Burgers': { src: 'burger-crunchy', alt: 'Burger La Crunchy con pollo crujiente, pepinillos y col' },
   'Ensaladas de la huerta': { src: 'ensalada-especial', alt: 'Ensalada Especial con queso de cabra y pollo kajún' },
@@ -261,20 +262,20 @@ function normalizeItem(it: Item): ProcessedItem {
       <div class="kb-rail" data-sc-pan="0.04">
         <div class="kb-rail__head">
           <h2 id="camperos-title">{camperoCount} camperos, uno para cada antojo</h2>
-          <p>Pan redondo tostado a la plancha y relleno hasta el borde. Del mixto de toda la vida al Yankee con pulled pork.</p>
+          <p>Pan redondo tostado a la plancha y relleno hasta el borde. Del mixto de toda la vida al Yankee con pulled pork. Y burgers igual de cargadas.</p>
         </div>
         {railPicks.map((c) => (
           <article class="kb-rcard">
-            <a class="kb-rcard__photo" href="#nuestros-camperos" tabindex="-1" aria-hidden="true">
+            <a class="kb-rcard__photo" href={c.href} tabindex="-1" aria-hidden="true">
               <img src={`/fotos/${c.image}-640.webp`} srcset={`/fotos/${c.image}-640.webp 640w, /fotos/${c.image}-1280.webp 1280w`} sizes="(max-width: 860px) 78vw, 30vw" width="640" height="480" loading="lazy" decoding="async" alt={c.alt} />
             </a>
-            <h3><a href="#nuestros-camperos">{c.label}</a></h3>
+            <h3><a href={c.href}>{c.label}</a></h3>
             <p>{c.description}</p>
             <strong class="kk-price">{c.price}</strong>
           </article>
         ))}
         <div class="kb-rail__end">
-          <p>Y {camperoCount - railPicks.length} más en la carta.</p>
+          <p>Y {camperoCount - railPicks.filter(r => !r.category).length} camperos más en la carta.</p>
           <a class="kk-link" href="#nuestros-camperos">Ver todos los camperos <span aria-hidden="true">↓</span></a>
         </div>
       </div>
@@ -626,9 +627,6 @@ function normalizeItem(it: Item): ProcessedItem {
           <div><dt>Teléfono</dt><dd><a href="tel:+34952376259">952 37 62 59</a></dd></div>
           <div><dt>Recogida</dt><dd>Solo para llevar. Junto al Parque de la Batería, con aparcamiento en la calle.</dd></div>
         </dl>
-        <a class="kk-visit__photo" href="/contacto/" aria-label="Ver contacto y mapa">
-          <img src="/fotos/cocina-1200.webp" srcset="/fotos/cocina-640.webp 640w, /fotos/cocina-1200.webp 1200w" sizes="(max-width: 767px) calc(100vw - 32px), 40vw" width="1200" height="1600" loading="lazy" decoding="async" alt="La cocina del asador, con la plancha y los fogones" />
-        </a>
       </div>
     </div>
   </section>
