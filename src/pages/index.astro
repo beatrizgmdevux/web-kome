@@ -27,6 +27,12 @@ const camperoPicks = [
   { name: 'Como una cabra!!', label: 'Como una cabra', image: 'campero-cabra', alt: 'Campero Como una cabra con pollo asado, mermelada de bacon y queso de cabra' },
 ].map(p => ({ ...p, ...fromMenu('Nuestros camperos', p.name) }));
 const camperoCount = rawMenu['Nuestros camperos'].items.length;
+const komeKome = fromMenu('Nuestros camperos', 'Kome Kome');
+const railPicks = [
+  { name: 'Yankee', label: 'Yankee', image: 'campero-yankee', alt: 'Campero Yankee con pulled pork y col lombarda' },
+  { name: 'Como una cabra!!', label: 'Como una cabra', image: 'campero-cabra', alt: 'Campero Como una cabra con queso de cabra' },
+  { name: 'Kome Kome', label: 'Kome Kome', image: 'campero-kome', alt: 'Campero Kome Kome cortado por la mitad' },
+].map(p => ({ ...p, ...fromMenu('Nuestros camperos', p.name) }));
 const yankee = fromMenu('Nuestros camperos', 'Yankee');
 const medioPollo = fromMenu('Nuestro fuerte', '1/2 Pollo asado');
 const polloEntero = fromMenu('Nuestro fuerte', 'Pollo asado');
@@ -208,51 +214,74 @@ function normalizeItem(it: Item): ProcessedItem {
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription} withMenuSchema>
-  <section class="kk-hero" aria-labelledby="hero-title" data-enter>
-    <div class="kk-hero__copy">
-      <h1 id="hero-title">
-        <span class="eyebrow">Asador de pollos Kome Kome · Torremolinos</span>
-        <span class="kk-hero__slogan">Camperos bien cargados y pollo asado de siempre.</span>
-      </h1>
-      <p class="kk-hero__lead">Más de 20 años asando pollos junto al Parque de la Batería. Pide online y pasa a recogerlo: aquí todo es para llevar.</p>
-      <div class="kk-hero__actions">
-        <Button href={ORDER_URL} variant="primary" target="_blank" rel="noopener" children="Pedir para recoger ↗" />
-        <Button href="/#carta" variant="secondary" children="Ver la carta" />
+  <section class="kb-hero" data-sc-act="pin" data-sc-span="2.4" aria-labelledby="hero-title">
+    <div class="kb-stage" data-sc-stage>
+      <div class="kb-scene" aria-hidden="true">
+        <img class="kb-half kb-half--bot" src="/fotos/kome-bot-1200.webp" srcset="/fotos/kome-bot-700.webp 700w, /fotos/kome-bot-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 50vw" width="1200" height="855" alt="" fetchpriority="high" />
+        <p class="kb-word">Campero</p>
+        <div class="kb-half kb-half--top">
+          <img src="/fotos/kome-top-1200.webp" srcset="/fotos/kome-top-700.webp 700w, /fotos/kome-top-1200.webp 1200w" sizes="(max-width: 860px) 92vw, 50vw" width="1200" height="855" alt="" fetchpriority="high" />
+          {[[50, 14], [36, 36], [60, 47], [24, 43], [72, 52], [40, 56]].map(([x, y], i) => (
+            <span class="kb-dot" style={`--x:${x}%;--y:${y}%;--i:${i}`}></span>
+          ))}
+        </div>
       </div>
-      <p class="kk-status" data-status hidden></p>
+      <div class="kb-copy">
+        <div class="kb-panel kb-panel--intro">
+          <h1 id="hero-title">
+            <span class="eyebrow">Asador de pollos Kome Kome · Torremolinos</span>
+            <span class="kb-slogan">Así se monta un campero malagueño.</span>
+          </h1>
+          <p class="kb-lead">Baja despacio y míralo cerrarse. Más de 20 años asando pollos junto al Parque de la Batería, todo para llevar.</p>
+          <div class="kk-hero__actions">
+            <Button href={ORDER_URL} variant="primary" target="_blank" rel="noopener" children="Pedir para recoger ↗" />
+            <Button href="/#carta" variant="secondary" children="Ver la carta" />
+          </div>
+          <p class="kk-status" data-status hidden></p>
+        </div>
+        <ol class="kb-panel kb-layers" aria-label="Capas del Campero Kome Kome, de arriba abajo">
+          {['Pan de campero, tostado a la plancha', 'Hamburguesa', 'Tomate', 'Lechuga', 'Jamón york y queso', 'Pollo asado de la casa'].map((t, i) => (
+            <li style={`--i:${i}`}><span class="kb-layers__n">{String(i + 1).padStart(2, '0')}</span>{t}</li>
+          ))}
+        </ol>
+        <div class="kb-panel kb-panel--final">
+          <p class="kb-final__name">Campero Kome Kome</p>
+          <p class="kb-final__desc">{komeKome.description}</p>
+          <p class="kb-final__price"><span class="kk-price">{komeKome.price}</span></p>
+          <div class="kk-hero__actions">
+            <Button href={ORDER_URL} variant="primary" target="_blank" rel="noopener" children="Pedir este campero ↗" />
+          </div>
+        </div>
+      </div>
     </div>
-    <a class="kk-hero__photo" href="/#nuestros-camperos" aria-label={`Campero Yankee, ${yankee.price}. Ver los camperos en la carta`}>
-      <img src="/fotos/campero-yankee-1280.webp" srcset="/fotos/campero-yankee-640.webp 640w, /fotos/campero-yankee-1280.webp 1280w" sizes="(max-width: 767px) calc(100vw - 32px), 50vw" width="1280" height="960" alt="Campero Yankee con pulled pork, col lombarda y salsa cheddar" fetchpriority="high" />
-    </a>
   </section>
 
-  <section class="kk-camperos" aria-labelledby="camperos-title">
-    <div class="kk-wrap">
-      <div class="kk-head">
-        <div>
-          <h2 id="camperos-title">El campero malagueño, a nuestra manera</h2>
-          <p>Pan redondo tostado a la plancha y relleno hasta el borde. Tenemos {camperoCount} camperos, del mixto de toda la vida al Yankee con pulled pork.</p>
+  <section class="kb-rail-act" data-sc-act="pan" data-sc-span="3.2" aria-labelledby="camperos-title">
+    <div class="kb-rail-stage" data-sc-stage>
+      <div class="kb-rail" data-sc-pan="0.04">
+        <div class="kb-rail__head">
+          <h2 id="camperos-title">{camperoCount} camperos, uno para cada antojo</h2>
+          <p>Pan redondo tostado a la plancha y relleno hasta el borde. Del mixto de toda la vida al Yankee con pulled pork.</p>
         </div>
-        <a class="kk-link" href="#nuestros-camperos">Ver los {camperoCount} camperos <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="kk-pair">
-        {camperoPicks.map((c) => (
-          <article class="kk-card">
-            <a class="kk-card__photo" href="#nuestros-camperos" tabindex="-1" aria-hidden="true">
-              <img src={`/fotos/${c.image}-1280.webp`} srcset={`/fotos/${c.image}-640.webp 640w, /fotos/${c.image}-1280.webp 1280w`} sizes="(max-width: 767px) calc(100vw - 32px), 50vw" width="1280" height="960" loading="lazy" decoding="async" alt={c.alt} />
+        {railPicks.map((c) => (
+          <article class="kb-rcard">
+            <a class="kb-rcard__photo" href="#nuestros-camperos" tabindex="-1" aria-hidden="true">
+              <img src={`/fotos/${c.image}-640.webp`} srcset={`/fotos/${c.image}-640.webp 640w, /fotos/${c.image}-1280.webp 1280w`} sizes="(max-width: 860px) 78vw, 30vw" width="640" height="480" loading="lazy" decoding="async" alt={c.alt} />
             </a>
-            <div class="kk-card__body">
-              <h3><a href="#nuestros-camperos">{c.label}</a></h3>
-              <p>{c.description}</p>
-              <strong class="kk-price">{c.price}</strong>
-            </div>
+            <h3><a href="#nuestros-camperos">{c.label}</a></h3>
+            <p>{c.description}</p>
+            <strong class="kk-price">{c.price}</strong>
           </article>
         ))}
+        <div class="kb-rail__end">
+          <p>Y {camperoCount - railPicks.length} más en la carta.</p>
+          <a class="kk-link" href="#nuestros-camperos">Ver todos los camperos <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
     </div>
   </section>
 
-  <section class="kk-pollo" aria-labelledby="pollo-title">
+  <section class="kk-pollo" data-sc-act="flow" aria-labelledby="pollo-title">
     <div class="kk-wrap kk-head kk-head--pollo">
       <div>
         <h2 id="pollo-title">Pollo asado, el de toda la vida</h2>
@@ -263,7 +292,7 @@ function normalizeItem(it: Item): ProcessedItem {
         <div><dt>Pollo entero</dt><dd>{polloEntero.price}</dd></div>
       </dl>
     </div>
-    <a class="kk-bleed" href="tel:+34952376259" aria-label="Reservar pollo asado: llamar al 952 37 62 59">
+    <a class="kk-bleed" data-sc-reveal="iris" data-sc-reveal-at="0.12 0.5" href="tel:+34952376259" aria-label="Reservar pollo asado: llamar al 952 37 62 59">
       <img src="/fotos/pollo-asador-1280.webp" srcset="/fotos/pollo-asador-640.webp 640w, /fotos/pollo-asador-1280.webp 1280w" sizes="100vw" width="1280" height="1280" loading="lazy" decoding="async" alt="Cinco filas de pollos girando en el asador" />
     </a>
     <div class="kk-wrap kk-pollo__cta">
@@ -626,4 +655,29 @@ function normalizeItem(it: Item): ProcessedItem {
   })();
   </script>
 
+  <link rel="stylesheet" href="/scrollcraft/scrollcraft.css" />
+  <script is:inline src="/scrollcraft/scrollcraft.js"></script>
+  <script is:inline>
+    (function () {
+      const start = () => window.ScrollCraft && window.ScrollCraft.mount(document.querySelector('main'));
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else start();
+      // Solo el panel visible del hero recibe foco y clics.
+      const hero = document.querySelector('.kb-hero');
+      const panels = { intro: hero?.querySelector('.kb-panel--intro'), layers: hero?.querySelector('.kb-layers'), final: hero?.querySelector('.kb-panel--final') };
+      if (!hero || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      let last = '';
+      const tick = () => {
+        const r = hero.getBoundingClientRect();
+        const p = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+        const phase = p < 0.14 ? 'intro' : p < 0.8 ? 'layers' : 'final';
+        if (phase !== last) {
+          last = phase;
+          for (const [k, el] of Object.entries(panels)) if (el) el.inert = k !== phase;
+        }
+      };
+      addEventListener('scroll', tick, { passive: true });
+      addEventListener('resize', tick);
+      tick();
+    })();
+  </script>
 </BaseLayout>
