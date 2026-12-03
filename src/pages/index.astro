@@ -5,6 +5,7 @@ import Reviews from '@/components/Reviews.astro';
 import Faq from '@/components/Faq.astro';
 import rawMenu from '@/data/menu.json';
 import { ORDER_URL } from '@/data/site';
+import { BUSINESS } from '@/data/business';
 
 const pageTitle = "Asador de pollos y camperos en Torremolinos | Kome Kome";
 const pageDescription = "Pollo asado, camperos malagueños y burgers en Torremolinos, junto al Parque de la Batería. Pide online y recoge en Asador Kome Kome.";
@@ -14,16 +15,30 @@ const categoryLabels: Record<string, string> = {
   'Entrepanes': 'Bocatas y rollos', 'Nuestro fuerte': 'Pollos asados',
 };
 // Precios e ingredientes proceden de la carta: no se mantienen por duplicado.
-const featured = [
-  { category: 'Para compartir', name: 'Patatas gochas', image: 'patatas-gochas', label: 'Patatas Gochas' },
-  { category: 'Ensaladas de la huerta', name: 'Especial', image: 'ensalada-especial', label: 'Ensalada Especial' },
-  { category: 'Nuestros camperos', name: 'Como una cabra!!', image: 'como-una-cabra', label: 'Campero Como una cabra' },
-  { category: 'Burgers', name: 'La Crunchy', image: 'la-crunchy', label: 'Burger La Crunchy' },
-].map((product) => {
-  const item = rawMenu[product.category as keyof typeof rawMenu].items.find(i => i.name === product.name)!;
+const fromMenu = (category: string, name: string) => {
+  const item = rawMenu[category as keyof typeof rawMenu].items.find(i => i.name === name)!;
   const price = typeof item.price === 'string' ? item.price : `Desde ${Object.values(item.price)[0]}`;
-  return { ...product, description: item.description, price };
-});
+  return { description: item.description, price };
+};
+
+// Camperos destacados (los de más margen van primero).
+const camperoPicks = [
+  { name: 'Kome Kome', label: 'Campero Kome Kome', image: 'campero-kome', alt: 'Campero Kome Kome cortado: pollo asado, york, queso, hamburguesa, lechuga y tomate' },
+  { name: 'Como una cabra!!', label: 'Como una cabra', image: 'campero-cabra', alt: 'Campero Como una cabra con pollo asado, mermelada de bacon y queso de cabra' },
+].map(p => ({ ...p, ...fromMenu('Nuestros camperos', p.name) }));
+const camperoCount = rawMenu['Nuestros camperos'].items.length;
+const yankee = fromMenu('Nuestros camperos', 'Yankee');
+const medioPollo = fromMenu('Nuestro fuerte', '1/2 Pollo asado');
+const polloEntero = fromMenu('Nuestro fuerte', 'Pollo asado');
+
+// Foto de cada categoría de la carta (en /public/fotos).
+const CAT_PHOTOS: Record<string, { src: string; alt: string }> = {
+  'Nuestros camperos': { src: 'campero-plato', alt: 'Campero de pollo asado cortado por la mitad en un plato' },
+  'Para compartir': { src: 'patatas-gochas', alt: 'Patatas gochas con pulled pork, cheddar y jalapeños' },
+  'Burgers': { src: 'burger-crunchy', alt: 'Burger La Crunchy con pollo crujiente, pepinillos y col' },
+  'Ensaladas de la huerta': { src: 'ensalada-especial', alt: 'Ensalada Especial con queso de cabra y pollo kajún' },
+  'Nuestro fuerte': { src: 'pollo-asador-real', alt: 'Pollos dorándose en el asador del local' },
+};
 
 /**
  * CARTA — lógica trasladada desde la antigua página /carta
@@ -193,36 +208,66 @@ function normalizeItem(it: Item): ProcessedItem {
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription} withMenuSchema>
-  <section class="hero hero--product" aria-labelledby="hero-title">
-    <div class="hero-copy">
+  <section class="kk-hero" aria-labelledby="hero-title" data-enter>
+    <div class="kk-hero__copy">
       <h1 id="hero-title">
         <span class="eyebrow">Asador de pollos Kome Kome · Torremolinos</span>
-        <span class="hero-title__slogan">Tu próximo<br />antojo está aquí.</span>
+        <span class="kk-hero__slogan">Camperos bien cargados y pollo asado de siempre.</span>
       </h1>
-      <p class="hero-description">Camperos bien cargados, burgers y pollo asado. Pide online y ven a recogerlo junto al Parque de la Batería.</p>
-      <div class="hero-actions">
-        <Button href={ORDER_URL} variant="primary" target="_blank" rel="noopener" children="Pedir online ↗" />
+      <p class="kk-hero__lead">Más de 20 años asando pollos junto al Parque de la Batería. Pide online y pasa a recogerlo: aquí todo es para llevar.</p>
+      <div class="kk-hero__actions">
+        <Button href={ORDER_URL} variant="primary" target="_blank" rel="noopener" children="Pedir para recoger ↗" />
         <Button href="/#carta" variant="secondary" children="Ver la carta" />
       </div>
-      <p class="pickup-note">Solo recogida en el local · Sin reparto a domicilio</p>
+      <p class="kk-status" data-status hidden></p>
     </div>
-    <figure class="hero-product">
-      <img src="/products/yankee-960.webp" srcset="/products/yankee-480.webp 480w, /products/yankee-960.webp 960w" sizes="(max-width: 767px) calc(100vw - 32px), 50vw" width="960" height="720" alt="Campero Yankee con pulled pork, col y salsa cheddar" fetchpriority="high" />
-      <figcaption><span>Hoy te lo ponemos fácil</span><strong>Campero Yankee</strong></figcaption>
-    </figure>
+    <a class="kk-hero__photo" href="/#nuestros-camperos" aria-label={`Campero Yankee, ${yankee.price}. Ver los camperos en la carta`}>
+      <img src="/fotos/campero-yankee-1280.webp" srcset="/fotos/campero-yankee-640.webp 640w, /fotos/campero-yankee-1280.webp 1280w" sizes="(max-width: 767px) calc(100vw - 32px), 50vw" width="1280" height="960" alt="Campero Yankee con pulled pork, col lombarda y salsa cheddar" fetchpriority="high" />
+    </a>
   </section>
 
-  <section class="featured" aria-labelledby="featured-title">
-    <div class="section-intro"><div><p class="eyebrow">Para abrir boca</p><h2 id="featured-title">Cuatro buenas tentaciones</h2></div><a href="#carta">Ver toda la carta ↓</a></div>
-    <div class="featured-grid">
-      {featured.map(product => (
-        <article class="product-card">
-          <a href={`#${slugify(product.category)}`} aria-label={`Ver ${product.label} en la carta`}>
-            <img src={`/products/${product.image}-480.webp`} srcset={`/products/${product.image}-480.webp 480w, /products/${product.image}-960.webp 960w`} sizes="(max-width: 767px) 50vw, 25vw" width="480" height="360" loading="lazy" decoding="async" alt={product.label} />
-          </a>
-          <div class="product-card__body"><h3>{product.label}</h3><p>{product.description}</p><div class="product-card__bottom"><strong>{product.price}</strong><a href={`#${slugify(product.category)}`}>Ver en carta <span aria-hidden="true">↓</span></a></div></div>
-        </article>
-      ))}
+  <section class="kk-camperos" aria-labelledby="camperos-title">
+    <div class="kk-wrap">
+      <div class="kk-head">
+        <div>
+          <h2 id="camperos-title">El campero malagueño, a nuestra manera</h2>
+          <p>Pan redondo tostado a la plancha y relleno hasta el borde. Tenemos {camperoCount} camperos, del mixto de toda la vida al Yankee con pulled pork.</p>
+        </div>
+        <a class="kk-link" href="#nuestros-camperos">Ver los {camperoCount} camperos <span aria-hidden="true">↓</span></a>
+      </div>
+      <div class="kk-pair">
+        {camperoPicks.map((c) => (
+          <article class="kk-card">
+            <a class="kk-card__photo" href="#nuestros-camperos" tabindex="-1" aria-hidden="true">
+              <img src={`/fotos/${c.image}-1280.webp`} srcset={`/fotos/${c.image}-640.webp 640w, /fotos/${c.image}-1280.webp 1280w`} sizes="(max-width: 767px) calc(100vw - 32px), 50vw" width="1280" height="960" loading="lazy" decoding="async" alt={c.alt} />
+            </a>
+            <div class="kk-card__body">
+              <h3><a href="#nuestros-camperos">{c.label}</a></h3>
+              <p>{c.description}</p>
+              <strong class="kk-price">{c.price}</strong>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="kk-pollo" aria-labelledby="pollo-title">
+    <div class="kk-wrap kk-head kk-head--pollo">
+      <div>
+        <h2 id="pollo-title">Pollo asado, el de toda la vida</h2>
+        <p>Dorado despacio en el asador del local. Los fines de semana y festivos vuela: resérvalo por teléfono y te lo tenemos listo.</p>
+      </div>
+      <dl class="kk-pollo__prices">
+        <div><dt>Medio pollo</dt><dd>{medioPollo.price}</dd></div>
+        <div><dt>Pollo entero</dt><dd>{polloEntero.price}</dd></div>
+      </dl>
+    </div>
+    <a class="kk-bleed" href="tel:+34952376259" aria-label="Reservar pollo asado: llamar al 952 37 62 59">
+      <img src="/fotos/pollo-asador-1280.webp" srcset="/fotos/pollo-asador-640.webp 640w, /fotos/pollo-asador-1280.webp 1280w" sizes="100vw" width="1280" height="1280" loading="lazy" decoding="async" alt="Cinco filas de pollos girando en el asador" />
+    </a>
+    <div class="kk-wrap kk-pollo__cta">
+      <a class="btn primary" href="tel:+34952376259">Reservar un pollo · 952 37 62 59</a>
     </div>
   </section>
 
@@ -234,7 +279,7 @@ function normalizeItem(it: Item): ProcessedItem {
     suave y navegación sticky.
   -->
   <section id="carta" class="menu" aria-labelledby="menu-title">
-    <div class="section-intro"><div><p class="eyebrow">Elige tu antojo</p><h2 id="menu-title">Nuestra carta</h2></div><p>Consulta aquí. Pide online para recoger.</p></div>
+    <div class="kk-head"><div><h2 id="menu-title">Nuestra carta</h2><p>Todo para llevar. Elige aquí y haz el pedido online para recogerlo en el local.</p></div><a class="kk-link" href={ORDER_URL} target="_blank" rel="noopener">Pedir online <span aria-hidden="true">↗</span></a></div>
 
     <!-- 
       NAVEGACIÓN STICKY DE CATEGORÍAS
@@ -272,8 +317,14 @@ function normalizeItem(it: Item): ProcessedItem {
       sus items organizados.
     -->
     {categories.map((c) => (
-      <section id={c.id} class="category-section">
-        
+      <section id={c.id} class={`category-section${CAT_PHOTOS[c.label] ? ' has-photo' : ''}`}>
+        {CAT_PHOTOS[c.label] && (
+          <figure class="cat-photo">
+            <img src={`/fotos/${CAT_PHOTOS[c.label].src}-640.webp`} srcset={`/fotos/${CAT_PHOTOS[c.label].src}-640.webp 640w, /fotos/${CAT_PHOTOS[c.label].src}-1280.webp 1280w`} sizes="(max-width: 767px) calc(100vw - 32px), 360px" width="640" height="640" loading="lazy" decoding="async" alt={CAT_PHOTOS[c.label].alt} />
+          </figure>
+        )}
+        <div class="cat-body">
+
         {/* Título de sección con icono */}
         <h2>
           {c.iconPath && (
@@ -346,6 +397,7 @@ function normalizeItem(it: Item): ProcessedItem {
             );
           })}
         </ul>
+        </div>
       </section>
     ))}
   </section>
@@ -533,6 +585,45 @@ function normalizeItem(it: Item): ProcessedItem {
 
   <Reviews />
 
+  <section id="visita" class="kk-visit" aria-labelledby="visit-title">
+    <div class="kk-wrap">
+      <h2 id="visit-title">Dónde recogerlo</h2>
+      <p class="kk-type-moment"><a href={BUSINESS.mapsUrl} target="_blank" rel="noopener">Avenida del Carmelo, 21<br />Torremolinos</a></p>
+      <div class="kk-visit__grid">
+        <dl class="kk-visit__facts">
+          <div><dt>Miércoles a sábado</dt><dd>12:00 a 16:00 y 20:00 a 23:00</dd></div>
+          <div><dt>Domingo</dt><dd>12:00 a 16:00</dd></div>
+          <div><dt>Lunes y martes</dt><dd>Cerrado</dd></div>
+          <div><dt>Teléfono</dt><dd><a href="tel:+34952376259">952 37 62 59</a></dd></div>
+          <div><dt>Recogida</dt><dd>Solo para llevar. Junto al Parque de la Batería, con aparcamiento en la calle.</dd></div>
+        </dl>
+        <a class="kk-visit__photo" href="/contacto/" aria-label="Ver contacto y mapa">
+          <img src="/fotos/cocina-1200.webp" srcset="/fotos/cocina-640.webp 640w, /fotos/cocina-1200.webp 1200w" sizes="(max-width: 767px) calc(100vw - 32px), 40vw" width="1200" height="1600" loading="lazy" decoding="async" alt="La cocina del asador, con la plancha y los fogones" />
+        </a>
+      </div>
+    </div>
+  </section>
+
   <Faq />
+
+  <script is:inline>
+  // Estado del local con el horario real (hora de Madrid).
+  (function () {
+    const el = document.querySelector('[data-status]');
+    if (!el) return;
+    const HOURS = { 3: [[12, 16], [20, 23]], 4: [[12, 16], [20, 23]], 5: [[12, 16], [20, 23]], 6: [[12, 16], [20, 23]], 0: [[12, 16]] };
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+    const get = (t) => parts.find((p) => p.type === t)?.value;
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+    const now = Number(get('hour')) + Number(get('minute')) / 60;
+    const today = HOURS[day] || [];
+    const open = today.find(([a, b]) => now >= a && now < b);
+    const next = today.find(([a]) => now < a);
+    if (open) { el.textContent = `Abierto ahora · hasta las ${open[1]}:00`; el.dataset.open = 'true'; }
+    else if (next) { el.textContent = `Cerrado ahora · abrimos a las ${next[0]}:00`; }
+    else { el.textContent = 'Cerrado ahora · mira el horario abajo'; }
+    el.hidden = false;
+  })();
+  </script>
 
 </BaseLayout>

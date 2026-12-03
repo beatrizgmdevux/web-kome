@@ -2,47 +2,58 @@
 import { ORDER_URL } from "../data/site";
 import Button from "../components/Button.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { BUSINESS } from "../data/business";
 
 const pageTitle = "Contacto y cómo llegar | Asador Kome Kome Torremolinos";
 const pageDescription = "Dirección, horario y teléfono de Asador Kome Kome en Avenida del Carmelo 21, Torremolinos, junto al Parque de la Batería. Escríbenos sugerencias o comentarios.";
 ---
 
 <BaseLayout title={pageTitle} description={pageDescription}>
-  <section class="contact-container">
-    <div class="contact-text">
-        <h1>Contacto</h1>
-
-        <p>¿Quieres pedir ahora?</p>
-        
-        <Button
-          href={ORDER_URL}
-          variant="primary"
-          target="_blank"
-          rel="noopener"
-          children="Pide ahora tu campero"
-        ></Button>
-
-        <p class="pickup-note">Solo recogida en el local · Sin reparto a domicilio</p>
-
-        <!-- Aviso de la tarjeta de fidelidad (sin detalles de la promo hasta confirmarlos) -->
-        <p class="contact-note">Pregunta por nuestra tarjeta de fidelidad</p>
+  <section class="kk-contact-hero" aria-labelledby="contact-title" data-enter>
+    <div class="kk-hero__copy">
+      <h1 id="contact-title"><span class="eyebrow">Contacto · Asador Kome Kome</span><span class="kk-contact-hero__title">Pásate a recogerlo</span></h1>
+      <p class="kk-type-moment kk-type-moment--sm"><a href={BUSINESS.mapsUrl} target="_blank" rel="noopener">Avenida del Carmelo, 21<br />Torremolinos</a></p>
+      <p class="kk-hero__lead">Junto al Parque de la Batería, con aparcamiento en la calle. Aquí todo es para llevar: pide online o llámanos y lo tienes listo.</p>
+      <div class="kk-hero__actions">
+        <Button href={ORDER_URL} variant="primary" target="_blank" rel="noopener" children="Pedir para recoger ↗" />
+        <Button href="tel:+34952376259" variant="secondary" children="Llamar al 952 37 62 59" />
+      </div>
     </div>
+    <figure class="kk-contact-hero__photo">
+      <img src="/fotos/pollo-asador-real-1280.webp" srcset="/fotos/pollo-asador-real-640.webp 640w, /fotos/pollo-asador-real-1280.webp 1280w" sizes="(max-width: 1023px) calc(100vw - 32px), 40vw" width="1280" height="1707" alt="Pollos dorándose en el asador del local" fetchpriority="high" />
+    </figure>
+  </section>
 
-    <div class="contact-image">
-        <img src="/pollo.jpg" alt="Nuestro pollo asado" class="img-pollo">
+  <section class="kk-contact-info" aria-labelledby="hours-title">
+    <div class="kk-wrap kk-contact-info__grid">
+      <div>
+        <h2 id="hours-title">Horario</h2>
+        <dl class="kk-visit__facts">
+          <div><dt>Miércoles a sábado</dt><dd>12:00 a 16:00 y 20:00 a 23:00</dd></div>
+          <div><dt>Domingo</dt><dd>12:00 a 16:00</dd></div>
+          <div><dt>Lunes y martes</dt><dd>Cerrado</dd></div>
+        </dl>
+        <p class="kk-status" data-status hidden></p>
+      </div>
+      <div>
+        <h2>Habla con nosotros</h2>
+        <dl class="kk-visit__facts">
+          <div><dt>Teléfono</dt><dd><a href="tel:+34952376259">952 37 62 59</a><br />Reservas de pollo asado y dudas de alérgenos.</dd></div>
+          <div><dt>Correo</dt><dd><a href={`mailto:${BUSINESS.email}`}>Escríbenos un correo</a><br />Sugerencias y comentarios. Los pedidos, online o por teléfono.</dd></div>
+          <div><dt>Instagram</dt><dd><a href={BUSINESS.instagram} target="_blank" rel="noopener">@komekomehamb</a></dd></div>
+        </dl>
+        <p class="kk-contact-note">Pregunta en el local por nuestra tarjeta de fidelidad.</p>
+      </div>
     </div>
   </section>
 
-  <section class="contact-container contact-container--reverse">
-    <div class="contact-text">
-        <h1>Ubicación</h1>
-        <p>Estamos junto al Parque de la Batería en Torremolinos, listos para atenderte.</p>
-        <p><strong>Avenida del Carmelo, 21 - Torremolinos (Málaga)</strong></p>
-    </div>
-    <div class="contact-image">
-      <div id="maps-consent-container" class="maps-consent" data-maps-loaded="false">
-        <!-- Se rellena por JS: o el iframe (si hay consentimiento) o un aviso -->
+  <section class="kk-contact-map" aria-labelledby="map-title">
+    <div class="kk-wrap">
+      <div class="kk-head">
+        <div><h2 id="map-title">Cómo llegar</h2><p>Estamos en la Avenida del Carmelo, a un paso del Parque de la Batería.</p></div>
+        <a class="kk-link" href={BUSINESS.mapsUrl} target="_blank" rel="noopener">Abrir en Google Maps <span aria-hidden="true">↗</span></a>
       </div>
+      <div id="maps-consent-container" class="maps-consent kk-map" data-maps-loaded="false"></div>
     </div>
   </section>
 
@@ -60,7 +71,7 @@ const pageDescription = "Dirección, horario y teléfono de Asador Kome Kome en 
         <iframe
           src="${MAPS_SRC}"
           width="100%"
-          height="400"
+          height="480"
           style="border:0;"
           allowfullscreen=""
           loading="lazy"
@@ -102,4 +113,21 @@ const pageDescription = "Dirección, horario y teléfono de Asador Kome Kome en 
   })();
   </script>
 
+  <script is:inline>
+  (function () {
+    const el = document.querySelector('[data-status]');
+    if (!el) return;
+    const HOURS = { 3: [[12, 16], [20, 23]], 4: [[12, 16], [20, 23]], 5: [[12, 16], [20, 23]], 6: [[12, 16], [20, 23]], 0: [[12, 16]] };
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+    const get = (t) => parts.find((p) => p.type === t)?.value;
+    const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(get('weekday'));
+    const now = Number(get('hour')) + Number(get('minute')) / 60;
+    const today = HOURS[day] || [];
+    const open = today.find(([a, b]) => now >= a && now < b);
+    const next = today.find(([a]) => now < a);
+    el.textContent = open ? `Abierto ahora · hasta las ${open[1]}:00` : next ? `Cerrado ahora · abrimos a las ${next[0]}:00` : 'Cerrado ahora';
+    if (open) el.dataset.open = 'true';
+    el.hidden = false;
+  })();
+  </script>
 </BaseLayout>

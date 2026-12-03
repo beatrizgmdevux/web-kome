@@ -1,0 +1,240 @@
+// src/scss/pages/_propuesta.scss
+// Propuesta de rediseño (evolución): mismas fuentes, colores y logo.
+// Más fotografía, camperos primero, reseñas en banda oscura y bloque de visita.
+@use '@/scss/theme/variables' as *;
+@use '@/scss/theme/mixins' as *;
+@use 'sass:color';
+
+:root {
+  --kk-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --kk-gutter: 16px;
+  --kk-section: clamp(64px, 8vw, 112px);
+}
+
+.kk-wrap { width: min(100% - 2 * var(--kk-gutter), 1200px); margin-inline: auto; }
+
+// Enlace de texto con flecha y subrayado que se dibuja
+.kk-link {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 44px;
+  color: $color-primary-text; font-weight: 700; font-size: 1rem; text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 0 2px no-repeat;
+  transition: background-size 250ms var(--kk-ease-out);
+  span { display: inline-block; transition: transform 200ms var(--kk-ease-out); }
+  @media (hover: hover) { &:hover { background-size: 100% 2px; span { transform: translate(2px, 1px); } } }
+  &:focus-visible { @include focus-ring; }
+  &--light { color: $color-primary; }
+}
+
+// Cabecera de sección: h2 + texto a la izquierda, enlace a la derecha
+.kk-head {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem 3rem; margin-bottom: clamp(24px, 3vw, 40px);
+  h2 { margin: 0 0 .75rem; font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.04; letter-spacing: .01em; }
+  p { margin: 0; max-width: 56ch; font-size: 1.0625rem; line-height: 1.6; color: $color-grey; }
+}
+
+.kk-price {
+  display: inline-block; padding: .2rem .6rem; border-radius: 4px; background: $color-mostaza; color: $color-black;
+  font-weight: 700; font-variant-numeric: tabular-nums; font-size: 1rem;
+}
+
+/* ---------- HERO ---------- */
+.kk-hero {
+  width: min(100% - 2 * var(--kk-gutter), 1200px); margin-inline: auto;
+  min-height: calc(100svh - var(--header-h, 72px));
+  display: grid; grid-template-columns: 5fr 7fr; align-items: center; gap: clamp(24px, 4vw, 64px);
+  padding-block: clamp(24px, 4vw, 56px);
+  box-sizing: border-box;
+  h1 { margin: 0 0 1.25rem; }
+  h1 .eyebrow { display: block; font-family: $font-family-main; letter-spacing: .13em; line-height: 1.6; margin-bottom: 1rem; }
+  &__slogan { display: block; font-size: clamp(2.6rem, 5vw, 5rem); line-height: 1.02; letter-spacing: .01em; text-wrap: balance; }
+  &__lead { font-size: 1.125rem; line-height: 1.6; max-width: 40ch; margin: 0 0 1.5rem; color: $color-grey; }
+  &__actions { display: flex; flex-wrap: wrap; gap: .75rem; .btn { margin-top: 0; font-weight: 700; } }
+  &__photo {
+    display: block; overflow: hidden; border-radius: 6px; aspect-ratio: 4 / 3.4; background: $color-bg;
+    img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 500ms var(--kk-ease-out); }
+    @media (hover: hover) { &:hover img { transform: scale(1.03); } }
+    &:focus-visible { @include focus-ring; }
+  }
+}
+
+.kk-status {
+  display: inline-flex; align-items: center; gap: .5rem; margin: 1.25rem 0 0; font-size: .9375rem; font-weight: 700; color: $color-grey;
+  &::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: $color-grey-description; }
+  &[data-open='true'] { color: $color-black; &::before { background: $color-aguacate; box-shadow: 0 0 0 4px rgba($color-aguacate, .18); } }
+}
+
+// Entrada del hero, una sola vez al cargar
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter] .kk-hero__copy > * { animation: kk-rise 600ms var(--kk-ease-out) both; }
+  [data-enter] .kk-hero__copy > :nth-child(2) { animation-delay: 60ms; }
+  [data-enter] .kk-hero__copy > :nth-child(3) { animation-delay: 120ms; }
+  [data-enter] .kk-hero__copy > :nth-child(4) { animation-delay: 180ms; }
+  [data-enter] .kk-hero__photo { animation: kk-settle 800ms var(--kk-ease-out) 80ms both; }
+}
+@keyframes kk-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes kk-settle { from { opacity: 0; transform: scale(.96); } }
+
+/* ---------- CAMPEROS ---------- */
+.kk-camperos { background: $color-bg; padding-block: var(--kk-section); }
+.kk-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.kk-card {
+  display: flex; flex-direction: column; background: $color-white; border-radius: 6px; overflow: hidden;
+  transition: transform 250ms var(--kk-ease-out), box-shadow 250ms var(--kk-ease-out);
+  &__photo { display: block; overflow: hidden; aspect-ratio: 4 / 3;
+    img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 500ms var(--kk-ease-out); } }
+  &__body { padding: 24px; display: grid; gap: .75rem; justify-items: start; }
+  h3 { margin: 0; font-size: clamp(1.5rem, 2.2vw, 2rem); line-height: 1.1;
+    a { color: inherit; text-decoration: none; }
+    a::after { content: ''; position: absolute; inset: 0; } }
+  p { margin: 0; font-size: 1rem; line-height: 1.6; color: $color-grey; }
+  position: relative;
+  @media (hover: hover) {
+    &:hover { transform: translateY(-2px); box-shadow: 0 12px 28px -12px rgba($color-black, .25); }
+    &:hover .kk-card__photo img { transform: scale(1.03); }
+  }
+  &:focus-within { @include focus-ring; }
+}
+
+/* ---------- POLLO ---------- */
+.kk-pollo { padding-block: var(--kk-section) 0; }
+.kk-head--pollo { align-items: flex-end; }
+.kk-pollo__prices {
+  display: flex; gap: clamp(24px, 4vw, 56px); margin: 0;
+  div { display: grid; gap: .25rem; }
+  dt { font-size: .875rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: $color-grey; }
+  dd { margin: 0; font-family: $font-family-heading; font-size: clamp(2.25rem, 4vw, 3.5rem); line-height: 1; color: $color-black; font-variant-numeric: tabular-nums; }
+}
+.kk-bleed {
+  display: block; overflow: hidden; height: clamp(320px, 40vw, 600px);
+  img { width: 100%; height: 100%; object-fit: cover; object-position: center 55%; display: block; transition: transform 600ms var(--kk-ease-out); }
+  @media (hover: hover) { &:hover img { transform: scale(1.02); } }
+  &:focus-visible { @include focus-ring; outline-offset: -3px; }
+}
+.kk-pollo__cta { padding-block: 24px var(--kk-section); .btn { margin: 0; font-weight: 700; } }
+
+/* ---------- CARTA ---------- */
+.menu { width: min(100% - 2 * var(--kk-gutter), 1200px); max-width: none; padding: var(--kk-section) 0; box-sizing: border-box;
+  .kk-head { margin-bottom: 1.5rem; } }
+.category-section.has-photo {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 24px clamp(24px, 4vw, 64px); align-items: start;
+  > .cat-photo { grid-row: 1 / span 2; }
+}
+.category-section:not(.has-photo) .cat-body { max-width: calc(8 / 12 * 100%); margin-left: auto; }
+.cat-photo {
+  margin: 0; position: sticky; top: calc(var(--sticky-total, 140px) + 24px); overflow: hidden; border-radius: 6px; aspect-ratio: 1;
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
+.category-section h2 { margin-top: 0; }
+.menu-item .item-description { font-size: 1rem; line-height: 1.55; }
+.menu-item .single-price, .menu-item .multi-price .price { font-weight: 700; }
+
+/* ---------- RESEÑAS (banda oscura) ---------- */
+.kk-reviews {
+  background: $color-black; color: $color-white; padding-block: var(--kk-section);
+  &__grid { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 48px clamp(32px, 5vw, 80px); align-items: start; }
+  h2 { margin: 0 0 1.5rem; font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.04; color: $color-white; }
+  &__rating { margin: 0; line-height: .85; }
+  &__num { font-family: $font-family-heading; font-size: clamp(6rem, 13vw, 11rem); color: $color-mostaza; letter-spacing: -.01em; }
+  &__stars { margin: .75rem 0 .25rem; font-size: 1.5rem; letter-spacing: .15em; color: $color-mostaza; }
+  &__total { margin: 0 0 1rem; font-size: 1rem; color: color.adjust($color-white, $lightness: -18%); }
+  &__demo { margin-top: 1.5rem; padding: .75rem 1rem; border-left: 3px solid $color-mostaza; font-size: .9375rem; color: $color-white; background: rgba(255, 255, 255, .06); }
+  &__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 32px clamp(24px, 3vw, 48px); }
+}
+.kk-quote {
+  a { display: grid; gap: .75rem; padding-top: 20px; color: inherit; text-decoration: none;
+    background: linear-gradient($color-primary, $color-primary) 0 0 / 0 2px no-repeat, linear-gradient(rgba(255,255,255,.22), rgba(255,255,255,.22)) 0 0 / 100% 2px no-repeat;
+    transition: background-size 300ms var(--kk-ease-out); }
+  @media (hover: hover) { a:hover { background-size: 100% 2px, 100% 2px; } }
+  a:focus-visible { @include focus-ring; }
+  &__stars { color: $color-mostaza; letter-spacing: .12em; font-size: 1rem; }
+  q { quotes: '“' '”'; font-size: 1.0625rem; line-height: 1.6; @include clamp-lines(5); }
+  &__author { font-size: .9375rem; font-weight: 700; color: color.adjust($color-white, $lightness: -18%); }
+  &--lead { grid-column: 1 / -1;
+    q { font-size: clamp(1.375rem, 2.2vw, 1.875rem); line-height: 1.4; font-weight: 700; @include clamp-lines(4); } }
+}
+
+/* ---------- VISITA ---------- */
+.kk-visit { padding-block: var(--kk-section); scroll-margin-top: var(--header-h, 72px);
+  h2 { margin: 0 0 1rem; font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.04; } }
+.kk-type-moment {
+  margin: 0 0 clamp(32px, 4vw, 56px); font-family: $font-family-heading; text-transform: uppercase;
+  font-size: clamp(3rem, 7vw, 6.5rem); line-height: 1.02; letter-spacing: .01em;
+  a { color: $color-black; text-decoration: none;
+    background: linear-gradient($color-primary, $color-primary) 0 92% / 0 .08em no-repeat;
+    transition: background-size 400ms var(--kk-ease-out); }
+  @media (hover: hover) { a:hover { background-size: 100% .08em; } }
+  a:focus-visible { @include focus-ring; }
+}
+.kk-visit__grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px clamp(24px, 4vw, 64px); align-items: start; }
+.kk-visit__facts {
+  margin: 0; display: grid;
+  div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; padding: 1rem 0; border-top: 1px solid rgba($color-black, .15); }
+  div:last-child { border-bottom: 1px solid rgba($color-black, .15); }
+  dt { font-weight: 700; }
+  dd { margin: 0; font-size: 1rem; line-height: 1.55; a { color: $color-primary-text; font-weight: 700; } }
+}
+.kk-visit__photo { display: block; overflow: hidden; border-radius: 6px; aspect-ratio: 4 / 5;
+  img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 500ms var(--kk-ease-out); }
+  @media (hover: hover) { &:hover img { transform: scale(1.03); } }
+  &:focus-visible { @include focus-ring; } }
+
+.faq { scroll-margin-top: var(--header-h, 72px); width: min(100% - 2 * var(--kk-gutter), 1200px); max-width: none; margin-inline: auto; padding: 0 0 var(--kk-section); box-sizing: border-box;
+  .faq-list { max-width: calc(8 / 12 * 100%); } }
+@include mq-mobile { .faq .faq-list { max-width: none; } }
+.kk-head .kk-link { white-space: nowrap; flex-shrink: 0; }
+.cat-body > ul { padding-left: 0; }
+
+/* ---------- MÓVIL ---------- */
+@media (max-width: 1023px) {
+  .kk-hero { grid-template-columns: 1fr; min-height: 0; }
+  .kk-hero__photo { aspect-ratio: 4 / 3; }
+}
+@include mq-mobile {
+  .kk-head { flex-direction: column; align-items: flex-start; }
+  .kk-hero__actions .btn { flex: 1 1 100%; text-align: center; }
+  .kk-pair, .kk-reviews__grid, .kk-reviews__list, .kk-visit__grid, .category-section.has-photo { grid-template-columns: 1fr; }
+  .category-section.has-photo > .cat-photo { grid-row: auto; position: static; aspect-ratio: 16 / 9; }
+  .category-section:not(.has-photo) .cat-body { max-width: none; }
+  .kk-pollo__prices { width: 100%; }
+  .kk-pollo__cta .btn { display: block; text-align: center; }
+  .kk-visit__facts div { grid-template-columns: 1fr; gap: .25rem; }
+  .kk-card__body { padding: 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kk-card, .kk-card img, .kk-hero__photo img, .kk-bleed img, .kk-visit__photo img, .kk-link, .kk-link span, .kk-quote a, .kk-type-moment a { transition: none !important; }
+  .kk-card:hover { transform: none; }
+}
+
+/* ---------- CONTACTO ---------- */
+.kk-contact-hero {
+  width: min(100% - 2 * var(--kk-gutter), 1200px); margin-inline: auto; box-sizing: border-box;
+  min-height: calc(100svh - var(--header-h, 72px));
+  display: grid; grid-template-columns: 7fr 5fr; gap: clamp(24px, 4vw, 64px); align-items: center; padding-block: clamp(24px, 4vw, 56px);
+  h1 { margin: 0 0 1rem; }
+  h1 .eyebrow { display: block; font-family: $font-family-main; letter-spacing: .13em; margin-bottom: 1rem; }
+  &__title { display: block; font-size: clamp(2rem, 3.6vw, 3.25rem); line-height: 1.04; }
+  &__photo { margin: 0; overflow: hidden; border-radius: 6px; aspect-ratio: 4 / 5;
+    img { width: 100%; height: 100%; object-fit: cover; display: block; } }
+}
+.kk-type-moment--sm { font-size: clamp(2.75rem, 6vw, 5.5rem); margin-bottom: 1.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter] .kk-contact-hero__photo { animation: kk-settle 800ms var(--kk-ease-out) 80ms both; }
+}
+.kk-contact-info { background: $color-bg; padding-block: var(--kk-section);
+  h2 { margin: 0 0 1.25rem; font-size: clamp(1.75rem, 2.8vw, 2.5rem); line-height: 1.05; }
+  &__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px clamp(32px, 5vw, 80px); }
+  .kk-visit__facts div { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+.kk-contact-note { margin: 1.25rem 0 0; font-weight: 700; }
+.kk-contact-map { padding-block: var(--kk-section); }
+.kk-map { border-radius: 6px; overflow: hidden; min-height: 320px; background: $color-bg; display: grid;
+  iframe { display: block; width: 100%; }
+  .maps-placeholder { display: grid; place-content: center; justify-items: center; gap: 1rem; padding: 48px 24px; text-align: center; min-height: 320px;
+    p { max-width: 44ch; margin: 0; } } }
+@media (max-width: 1023px) { .kk-contact-hero { grid-template-columns: 1fr; min-height: 0; } .kk-contact-hero__photo { aspect-ratio: 4 / 3; } }
+@include mq-mobile { .kk-contact-info__grid { grid-template-columns: 1fr; } .kk-contact-info .kk-visit__facts div { grid-template-columns: 1fr; } }
+.kk-map > * { width: 100%; max-width: none; box-sizing: border-box; margin: 0; }
+.kk-map .maps-placeholder { border: 0; border-radius: 0; background: transparent; }
+p, dd, .kk-card p { text-wrap: pretty; }
+.badge--new { color: #1f5c54; }
+.menu-nav ul li a { transition: background-color 200ms ease, color 200ms ease, transform 160ms var(--kk-ease-out); }
