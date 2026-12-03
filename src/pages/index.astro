@@ -29,10 +29,11 @@ const camperoPicks = [
 const camperoCount = rawMenu['Nuestros camperos'].items.length;
 const komeKome = fromMenu('Nuestros camperos', 'Kome Kome');
 const railPicks = [
-  { name: 'Yankee', label: 'Yankee', image: 'campero-yankee', alt: 'Campero Yankee con pulled pork y col lombarda', category: undefined as string | undefined },
-  { name: 'Como una cabra!!', label: 'Como una cabra', image: 'campero-cabra', alt: 'Campero Como una cabra con queso de cabra' },
-  { name: 'Como una cabra!!', label: 'Burger Como una cabra', image: 'burger-cabra', alt: 'Burger Como una cabra con queso de cabra a la plancha y cebolla caramelizada', category: 'Burgers' },
-].map(p => ({ ...p, href: p.category ? '#burgers' : '#nuestros-camperos', ...fromMenu(p.category ?? 'Nuestros camperos', p.name) }));
+  { name: 'Patatas Kome Kome', label: 'Patatas Kome Kome', image: 'patatas-kome', alt: 'Patatas Kome Kome con salsa de queso y bacon en su bandeja', category: 'Para compartir', href: '#para-compartir' },
+  { name: 'Kome Kome', label: 'Campero Kome Kome', image: 'campero-kome', alt: 'Campero Kome Kome cortado por la mitad', category: 'Nuestros camperos', href: '#nuestros-camperos' },
+  { name: 'Como una cabra!!', label: 'Burger Como una cabra', image: 'burger-cabra', alt: 'Burger Como una cabra con queso de cabra a la plancha y cebolla caramelizada', category: 'Burgers', href: '#burgers' },
+].map(p => ({ ...p, ...fromMenu(p.category, p.name) }));
+const menuCount = Object.values(rawMenu).reduce((n, c: any) => n + c.items.length, 0);
 const yankee = fromMenu('Nuestros camperos', 'Yankee');
 const medioPollo = fromMenu('Nuestro fuerte', '1/2 Pollo asado');
 const polloEntero = fromMenu('Nuestro fuerte', 'Pollo asado');
@@ -261,8 +262,8 @@ function normalizeItem(it: Item): ProcessedItem {
     <div class="kb-rail-stage" data-sc-stage>
       <div class="kb-rail" data-sc-pan="0.04">
         <div class="kb-rail__head">
-          <h2 id="camperos-title">{camperoCount} camperos, uno para cada antojo</h2>
-          <p>Pan redondo tostado a la plancha y relleno hasta el borde. Del mixto de toda la vida al Yankee con pulled pork. Y burgers igual de cargadas.</p>
+          <h2 id="camperos-title">Una carta para cada antojo</h2>
+          <p>Camperos, burgers, patatas para compartir, ensaladas y el pollo asado de siempre. Todo bien cargado y listo para recoger.</p>
         </div>
         {railPicks.map((c) => (
           <article class="kb-rcard">
@@ -275,8 +276,8 @@ function normalizeItem(it: Item): ProcessedItem {
           </article>
         ))}
         <div class="kb-rail__end">
-          <p>Y {camperoCount - railPicks.filter(r => !r.category).length} camperos más en la carta.</p>
-          <a class="kk-link" href="#nuestros-camperos">Ver todos los camperos <span aria-hidden="true">↓</span></a>
+          <p>Y {menuCount - railPicks.length} platos más en la carta.</p>
+          <a class="kk-link" href="#carta">Ver la carta completa <span aria-hidden="true">↓</span></a>
         </div>
       </div>
     </div>

@@ -130,10 +130,19 @@ html { display: block; }
   .kb-layers li { font-size: 1.15rem; padding: .45rem 0; }
   .kb-hero .kk-hero__actions .btn { flex: 1 1 100%; text-align: center; }
   .kb-hero .kk-status { margin-top: .75rem; }
-  .kb-rail { gap: 16px; }
-  .kb-rail__head { width: 78vw; }
-  .kb-rcard { width: 78vw; }
-  .kb-rail__end { width: 60vw; }
+  // En móvil la carta deja de desplazarse de lado: lista vertical compacta, foto a la izquierda.
+  .kb-rail-act { height: auto !important; }
+  .kb-rail-stage { position: static !important; height: auto !important; display: block; overflow: visible; padding-block: 56px; }
+  .kb-rail { transform: none !important; width: auto; flex-direction: column; align-items: stretch; gap: 12px; padding-inline: 16px; }
+  .kb-rail__head { width: auto; padding: 0 0 12px; align-self: auto;
+    h2 { font-size: clamp(2rem, 9vw, 2.5rem); } }
+  .kb-rcard { width: auto; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 16px; row-gap: .3rem; padding: 12px 16px 12px 12px; align-items: start;
+    &__photo { grid-row: 1 / -1; aspect-ratio: 1; margin: 0; border-radius: 4px; }
+    h3 { margin: 0; font-size: 1.25rem; }
+    p { margin: 0; font-size: .9375rem; min-height: 0; @include clamp-lines(2); }
+    .kk-price { margin: .25rem 0 0; font-size: .9375rem; } }
+  .kb-rail__end { width: auto; padding: 8px 0 0; align-self: auto;
+    p { font-size: 1.5rem; } }
 }
 
 /* ---------- MOVIMIENTO REDUCIDO: composición fija y completa ---------- */
