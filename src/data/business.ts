@@ -32,6 +32,20 @@ export const BUSINESS = {
     { days: ['Sunday'], opens: '12:00', closes: '16:00' },
   ],
   hoursText: 'Miércoles a sábado de 12:00 a 16:00 y de 20:00 a 23:00. Domingo de 12:00 a 16:00. Lunes y martes cerrado.',
+  // Horario especial (festivos, Navidad...). Solo los días que cambian
+  // respecto al horario normal. Google lo lee con validFrom/validThrough,
+  // así que puede quedarse aunque pase la fecha; bórralo cuando ya no aplique.
+  specialHours: [
+    { date: '2026-12-20', opens: '12:00', closes: '16:00' },
+    { date: '2026-12-20', opens: '20:00', closes: '23:00' },
+    { date: '2026-12-21', opens: '12:00', closes: '16:00' },
+    { date: '2026-12-21', opens: '20:00', closes: '23:00' },
+    { date: '2026-12-22', opens: '12:00', closes: '16:00' },
+    { date: '2026-12-22', opens: '20:00', closes: '23:00' },
+    { date: '2026-12-23', opens: '12:00', closes: '16:00' },
+  ],
+  specialHoursText:
+    'Horario especial de Navidad 2026: lunes 14 y martes 15 de diciembre cerrado; del miércoles 16 al martes 22 de diciembre, todos los días de 12:00 a 16:00 y de 20:00 a 23:00; miércoles 23 de diciembre solo de 12:00 a 16:00.',
 };
 
 type Price = string | Record<string, string>;
@@ -110,6 +124,13 @@ export function restaurantSchema({ withMenu = false } = {}) {
     openingHoursSpecification: BUSINESS.hours.map((h) => ({
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: h.days,
+      opens: h.opens,
+      closes: h.closes,
+    })),
+    specialOpeningHoursSpecification: BUSINESS.specialHours.map((h) => ({
+      '@type': 'OpeningHoursSpecification',
+      validFrom: h.date,
+      validThrough: h.date,
       opens: h.opens,
       closes: h.closes,
     })),

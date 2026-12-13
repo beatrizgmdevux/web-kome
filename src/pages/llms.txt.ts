@@ -16,6 +16,7 @@ export const GET: APIRoute = () => {
 - Dirección: ${BUSINESS.street}, ${BUSINESS.postalCode} ${BUSINESS.locality} (${BUSINESS.region}), España. Junto al Parque de la Batería.
 - Teléfono: ${BUSINESS.telephoneDisplay}
 - Horario: ${BUSINESS.hoursText}
+- ${BUSINESS.specialHoursText}
 - Servicio: solo recogida en el local. No hay reparto a domicilio.
 - Pedidos online para recoger: ${BUSINESS.orderUrl}
 - Precio: económico (€)

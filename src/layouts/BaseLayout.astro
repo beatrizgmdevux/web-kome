@@ -2,6 +2,7 @@
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import CookieBanner from "../components/CookieBanner.astro";
+import ClosureModal from "../components/ClosureModal.astro";
 import { SITE_URL, restaurantSchema } from "@/data/business";
 import '@/scss/main.scss';
 import Reviews from "@/components/Reviews.astro";
@@ -102,12 +103,19 @@ const defaultImage = siteUrl + "/pollo.jpg";
     <CookieBanner />
 
     {/*
-      Aviso de cierre por vacaciones (ClosureModal). Retirado tras el cierre
-      de octubre de 2026 para que Google no siga leyendo el texto antiguo.
-      Para un cierre futuro, importa ClosureModal y añade aquí:
-      ClosureModal con id="vacaciones-AAAA-MM", title, message, startDate y endDate
+      Aviso de horario de Navidad 2026 (ClosureModal). Sale solo hasta el
+      24/12/2026 y después desaparece sin tocar nada. Para otro aviso futuro,
+      cambia id, title, message, startDate y endDate
       (ver instrucciones en src/components/ClosureModal.astro).
     */}
+    <ClosureModal
+      id="navidad-2026-12"
+      icon="🎄"
+      title="Horario de Navidad"
+      message="Lunes 14 y martes 15 de diciembre: cerrado. Del miércoles 16 al martes 22: todos los días de 12:00 a 16:00 y de 20:00 a 23:00. Miércoles 23: solo de 12:00 a 16:00."
+      startDate="2026-12-13T00:00:00+01:00"
+      endDate="2026-12-24T00:00:00+01:00"
+    />
 
     <!-- Altura real del header expuesta a CSS -->
     <script is:inline>
