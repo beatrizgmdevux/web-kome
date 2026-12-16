@@ -23,14 +23,19 @@ interface Props {
   /** Fecha/hora ISO de fin, ej: '2026-10-07T09:00:00+02:00' */
   endDate: string;
   icon?: string;
+  /** Estilo visual: 'default' (tarjeta crema) o 'navidad' (tarjeta oscura con logo y nieve) */
+  variant?: 'default' | 'navidad';
+  /** Imagen opcional en lugar del icono (p. ej. el logo navideño) */
+  image?: string;
 }
 
-const { id, title, message, startDate, endDate, icon = '🌴' } = Astro.props;
+const { id, title, message, startDate, endDate, icon = '🌴', variant = 'default', image } = Astro.props;
+const hasSlot = Astro.slots.has('default');
 ---
 
 <div
   id={`announcement-${id}`}
-  class="announcement-modal"
+  class={`announcement-modal announcement-modal--${variant}`}
   role="dialog"
   aria-modal="true"
   aria-labelledby={`announcement-title-${id}`}
@@ -51,9 +56,12 @@ const { id, title, message, startDate, endDate, icon = '🌴' } = Astro.props;
       <span aria-hidden="true">&times;</span>
     </button>
 
-    <div class="announcement-modal__icon" aria-hidden="true">{icon}</div>
+    {variant === 'navidad' && <div class="announcement-modal__snow" aria-hidden="true"></div>}
+    {image
+      ? <img class="announcement-modal__image" src={image} alt="" width="127" height="176" />
+      : <div class="announcement-modal__icon" aria-hidden="true">{icon}</div>}
     <h2 id={`announcement-title-${id}`} class="announcement-modal__title">{title}</h2>
-    <p class="announcement-modal__message">{message}</p>
+    {hasSlot ? <div class="announcement-modal__content"><slot /></div> : <p class="announcement-modal__message">{message}</p>}
   </div>
 </div>
 

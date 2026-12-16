@@ -82,3 +82,115 @@ html.has-announcement-open,
 html.has-announcement-open body {
   overflow: hidden;
 }
+
+/* ===========================
+ * Variante navideña: tarjeta oscura, logo con gorro y nieve
+ * =========================== */
+.announcement-modal--navidad {
+  .announcement-modal__card {
+    overflow: hidden;
+    background: $color-black;
+    color: $color-cream;
+    border-top: 0;
+    border: 2px solid $color-primary;
+    border-radius: 1.25rem;
+    max-width: 440px;
+    padding: $space-6 $space-6 $space-6;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+
+    @include mq-mobile { padding: $space-6 $space-4 $space-4; }
+  }
+
+  .announcement-modal__close {
+    color: $color-cream;
+    z-index: 2;
+    &:hover { color: $color-primary; }
+  }
+
+  .announcement-modal__snow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: .7;
+    // Copos a distintos tamaños y posiciones, solo en la parte de arriba
+    background-image:
+      radial-gradient(circle at 12% 14%, $color-cream 0 2px, transparent 3px),
+      radial-gradient(circle at 24% 34%, $color-primary 0 3px, transparent 4px),
+      radial-gradient(circle at 8% 52%, $color-cream 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 33% 8%, $color-cream 0 1px, transparent 2px),
+      radial-gradient(circle at 70% 10%, $color-primary 0 2px, transparent 3px),
+      radial-gradient(circle at 82% 30%, $color-cream 0 2.5px, transparent 3.5px),
+      radial-gradient(circle at 92% 12%, $color-cream 0 1px, transparent 2px),
+      radial-gradient(circle at 76% 50%, $color-cream 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 90% 62%, $color-primary 0 2px, transparent 3px),
+      radial-gradient(circle at 18% 70%, $color-primary 0 1.5px, transparent 2.5px),
+      radial-gradient(circle at 62% 24%, $color-cream 0 1px, transparent 2px),
+      radial-gradient(circle at 40% 44%, $color-cream 0 1px, transparent 2px);
+    background-size: 100% 260px;
+    background-repeat: no-repeat;
+  }
+
+  .announcement-modal__image {
+    position: relative;
+    display: block;
+    width: 84px;
+    height: auto;
+    margin: 0 auto $space-3;
+  }
+
+  .announcement-modal__title {
+    position: relative;
+    color: $color-cream;
+    font-size: clamp(1.6rem, 6vw, 2rem);
+    letter-spacing: .02em;
+    margin-bottom: $space-4;
+  }
+
+  .announcement-modal__content { position: relative; }
+}
+
+.xmas-hours {
+  list-style: none;
+  margin: 0 0 $space-4;
+  padding: 0;
+  text-align: left;
+  border-radius: .75rem;
+  overflow: hidden;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: $space-3;
+    padding: .7rem 1rem;
+    background: #322b2a;
+    font-size: .9rem;
+
+    & + li { border-top: 1px solid rgba($color-cream, .12); }
+    span { color: rgba($color-cream, .8); }
+    strong { color: $color-cream; text-align: right; white-space: nowrap; }
+  }
+
+  .xmas-hours__closed {
+    background: $color-primary;
+    span, strong { color: $color-on-primary; }
+  }
+
+  @include mq-mobile {
+    li { flex-direction: column; gap: .15rem; strong { text-align: left; white-space: normal; } }
+  }
+}
+
+.xmas-back {
+  margin: 0 0 $space-2;
+  font-weight: 800;
+  color: $color-primary;
+}
+
+.xmas-wish {
+  margin: 0;
+  font-family: $font-family-heading;
+  font-size: 1.4rem;
+  letter-spacing: .03em;
+  color: $color-cream;
+}
