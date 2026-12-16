@@ -1,233 +1,98 @@
 ---
-const TITLE = 'Nuestros clientes';
+// Reseñas de Google: nota media, número de reseñas y las últimas reseñas,
+// todo con datos reales de la ficha (función netlify/functions/reviews.js).
+// Si los datos no cargan, solo quedan los enlaces a Google.
+import { BUSINESS } from '@/data/business';
 
-// Enlace general de reseñas de Google (mismo que usa "¿Dónde estamos?").
-// Al clicar cualquier tarjeta de reseña, se lleva aquí en vez de a la
-// reseña individual de cada autor.
-const GOOGLE_REVIEWS_URL = "https://www.google.com/maps/place/Asador+de+pollos+Kome+Kome/@36.6147093,-4.5092393,19.07z/data=!4m6!3m5!1s0xd72fb8856eebdc1:0xf399a48f9f5e2c92!8m2!3d36.6146154!4d-4.5090629!16s%2Fg%2F1q5bp42zn?authuser=0&entry=ttu&g_ep=EgoyMDI1MDkwMi4wIKXMDSoASAFQAw%3D%3D";
+const GOOGLE_REVIEWS_URL = BUSINESS.mapsUrl;
+const WRITE_REVIEW_URL = 'https://g.page/r/CZIsXp-PpJnzEBM/review';
 ---
 
-<section id="resenas" class="reviews" aria-labelledby="reviews-title" role="region" lang="es" data-reviews-url={GOOGLE_REVIEWS_URL}>
-
-  <!-- Cabecera: etiqueta + título a la izquierda, placa de valoración a la derecha -->
-  <div class="reviews-top">
-    <div class="reviews-heading">
-      <span class="reviews-badge">Google reviews</span>
-      <h2 id="reviews-title">{TITLE}</h2>
+<section id="resenas" class="reviews" aria-labelledby="reviews-title" lang="es">
+  <div class="reviews__inner">
+    <div class="reviews__top">
+      <div>
+        <p class="reviews__eyebrow">Lo que dicen en Google</p>
+        <h2 id="reviews-title">Nuestros clientes</h2>
+      </div>
+      <div class="reviews__score" id="reviews-score" hidden></div>
     </div>
 
-    <!-- Placa de valoración (rating medio, total) -->
-    <div id="reviews-summary" class="reviews-plate">
-      <p id="reviews-skeleton">Cargando reseñas…</p>
+    <div class="reviews__carousel" id="reviews-carousel" hidden>
+      <button class="reviews__arrow reviews__arrow--prev" type="button" aria-controls="reviews-track" aria-label="Reseñas anteriores">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <ul class="reviews__track" id="reviews-track" aria-live="polite"></ul>
+      <button class="reviews__arrow reviews__arrow--next" type="button" aria-controls="reviews-track" aria-label="Reseñas siguientes">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+    </div>
+    <div class="reviews__dots" id="reviews-dots" aria-hidden="true"></div>
+
+    <div class="reviews__actions">
+      <a class="reviews__btn reviews__btn--outline" href={GOOGLE_REVIEWS_URL} target="_blank" rel="noopener">Ver todas en Google ↗</a>
+      <a class="reviews__btn reviews__btn--solid" href={WRITE_REVIEW_URL} target="_blank" rel="noopener">Déjanos tu reseña ↗</a>
     </div>
   </div>
-
-  <!-- Carrusel -->
-  <div class="reviews-carousel">
-    <button class="reviews-arrow reviews-arrow--prev" aria-controls="reviews-track" aria-label="Ver reseñas anteriores">
-      <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
-    </button>
-
-    <div class="reviews-viewport" id="reviews-viewport">
-      <ul id="reviews-track" class="reviews-track" aria-live="polite"></ul>
-    </div>
-
-    <button class="reviews-arrow reviews-arrow--next" aria-controls="reviews-track" aria-label="Ver reseñas siguientes">
-      <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
-    </button>
-
-  </div>
-
 </section>
-<script is:inline>
-  // Menos reseñas en el ciclo del carrusel, para facilitar la lectura
-  const LIMIT = 6;
 
-  const section  = document.querySelector('.reviews');
-  const reviewsUrl = section?.dataset.reviewsUrl || '#';
-  const viewport = document.getElementById('reviews-viewport');
-  const track    = document.getElementById('reviews-track');
-  const prevBtn  = document.querySelector('.reviews-arrow--prev');
-  const nextBtn  = document.querySelector('.reviews-arrow--next');
-  const summary  = document.getElementById('reviews-summary');
-  const skeleton = document.getElementById('reviews-skeleton');
+<script is:inline define:vars={{ reviewsUrl: GOOGLE_REVIEWS_URL }}>
+  (function () {
+    var LIMIT = 6;
+    var score = document.getElementById('reviews-score');
+    var carousel = document.getElementById('reviews-carousel');
+    var track = document.getElementById('reviews-track');
+    var dots = document.getElementById('reviews-dots');
+    if (!track) return;
 
-  let baseReviews = []; // reseñas originales (sin clones)
-  let cloneCount  = 1;  // cuántas clonamos en cada extremo (depende de viewport)
+    var stars = function (n) { n = Math.round(Number(n) || 0); return '★'.repeat(n) + '☆'.repeat(5 - n); };
+    var esc = function (t) { var d = document.createElement('div'); d.textContent = t == null ? '' : String(t); return d.innerHTML; };
 
-  async function loadReviews() {
-    try {
-      // La portada ya pide estos datos para la nota de Google del inicio: se reutilizan.
-      const data = await (window.kkReviewsData ?? fetch('/.netlify/functions/reviews').then((r) => (r.ok ? r.json() : null)));
-      if (!data) throw new Error('Sin datos de reseñas');
+    // La portada ya pide estos datos para la nota de Google del inicio: se reutilizan.
+    var data = window.kkReviewsData || fetch('/.netlify/functions/reviews').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
 
-      baseReviews = Array.isArray(data.reviews) ? data.reviews.slice(0, LIMIT) : [];
-      const rating  = data.rating ?? null;
-      const total   = data.user_ratings_total ?? 0;
-      const roundedStars = Math.round(Number(rating) || 0);
-
-      if (skeleton) skeleton.remove();
-      summary.innerHTML = `
-        <span class="reviews-plate__rating">${rating ?? '—'}</span>
-        <div class="reviews-plate__meta">
-          <span class="reviews-plate__stars" aria-hidden="true">${'★'.repeat(roundedStars)}${'☆'.repeat(5 - roundedStars)}</span>
-          <span class="reviews-plate__total">${total.toLocaleString('es-ES')} reseñas</span>
-        </div>
-      `;
-
-      if (!baseReviews.length) {
-        const empty = document.createElement('p');
-        empty.textContent = 'Aún no hay reseñas disponibles.';
-        summary.after(empty);
-        document.querySelector('.reviews-carousel')?.remove();
-        return;
+    Promise.resolve(data).then(function (d) {
+      if (!d) return;
+      if (d.rating) {
+        var nota = Number(d.rating).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+        var total = Number(d.user_ratings_total || 0);
+        score.innerHTML = '<span class="reviews__rating">' + nota + '</span>' +
+          '<span class="reviews__meta"><span class="reviews__stars" aria-hidden="true">' + stars(d.rating) + '</span>' +
+          (total ? '<span>' + total.toLocaleString('es-ES') + ' reseñas</span>' : '') + '</span>';
+        score.setAttribute('aria-label', nota + ' de 5 en Google' + (total ? ', ' + total + ' reseñas' : ''));
+        score.hidden = false;
       }
 
-      buildCarousel();   // pinta + clona + coloca scroll
-      initControls();    // flechas + teclado
-      window.addEventListener('resize', debounce(rebuildOnResize, 150));
-    } catch (err) {
-      if (skeleton) skeleton.textContent = 'No se pudieron cargar las reseñas ahora mismo.';
-      console.error('Reviews error:', err);
-    }
-  }
+      var list = (Array.isArray(d.reviews) ? d.reviews : []).filter(function (r) { return (r.text || '').trim(); }).slice(0, LIMIT);
+      if (!list.length) return;
 
-  function buildCarousel() {
-    // Asegura que ambas flechas queden habilitadas en modo infinito
-    prevBtn?.removeAttribute('disabled');
-    nextBtn?.removeAttribute('disabled');
+      track.innerHTML = list.map(function (r) {
+        var name = (r.author_name || 'Cliente').trim();
+        return '<li class="review-card"><a href="' + reviewsUrl + '" target="_blank" rel="noopener" aria-label="Reseña de ' + esc(name) + ' en Google">' +
+          '<span class="review-card__quote" aria-hidden="true">“</span>' +
+          '<span class="review-card__stars" aria-label="' + (r.rating || 0) + ' de 5">' + stars(r.rating) + '</span>' +
+          '<p class="review-card__text">' + esc(r.text.trim()) + '</p>' +
+          '<span class="review-card__author"><span class="review-card__avatar" aria-hidden="true">' + esc(name.charAt(0).toUpperCase()) + '</span>' +
+          '<span><strong>' + esc(name) + '</strong>' + (r.when ? '<small>' + esc(r.when) + '</small>' : '') + '</span></span>' +
+          '</a></li>';
+      }).join('');
+      carousel.hidden = false;
 
-    // limpiar pista
-    track.innerHTML = '';
-
-    // pintar las tarjetas base
-    const baseEls = baseReviews.map(createSlide);
-    const fragBase = document.createDocumentFragment();
-    baseEls.forEach(el => fragBase.appendChild(el));
-
-    // decidir cuántas caben en pantalla (1/2/3) y clonar extremos
-    cloneCount = getVisibleCount();
-    const leftClones  = baseEls.slice(-cloneCount).map(cloneSlide);
-    const rightClones = baseEls.slice(0, cloneCount).map(cloneSlide);
-
-    // ensamblar: [left clones] + base + [right clones]
-    const fragAll = document.createDocumentFragment();
-    leftClones.forEach(el => fragAll.appendChild(el));
-    baseEls.forEach(el => fragAll.appendChild(el));
-    rightClones.forEach(el => fragAll.appendChild(el));
-    track.appendChild(fragAll);
-
-    // situar scroll en el primer elemento REAL (después de los clones izquierdos)
-    requestAnimationFrame(() => alignToIndex(cloneCount));
-
-    // normalizar en scroll (para bucle infinito)
-    viewport.removeEventListener('scroll', _onScrollNormalize);
-    viewport.addEventListener('scroll', _onScrollNormalize);
-  }
-
-  function createSlide(r) {
-    const li = document.createElement('li');
-    li.className = 'review-card';
-    const text = (r.text ?? '').trim();
-    const author = r.author_name ?? 'Cliente';
-
-    // Toda la tarjeta es un enlace: lleva a las reseñas generales de Google,
-    // no a la reseña individual de cada autor.
-    li.innerHTML = `
-      <a class="review-card__link" href="${reviewsUrl}" target="_blank" rel="noopener" aria-label="Ver todas las reseñas en Google">
-        <div class="review-head">
-          <span class="review-author">${author}</span>
-          <span class="review-stars">${'★'.repeat(r.rating ?? 0)}${'☆'.repeat(5 - (r.rating ?? 0))}</span>
-        </div>
-        <p class="review-text"></p>
-      </a>
-    `;
-    li.querySelector('.review-text').textContent = text;
-    return li;
-  }
-
-  function cloneSlide(el) {
-    const c = el.cloneNode(true);
-    c.dataset.clone = 'true';
-    return c;
-  }
-
-  // cuántos "slides" caben a la vez según viewport — menos tarjetas
-  // simultáneas, pero más anchas y con más aire, para facilitar la lectura
-  function getVisibleCount() {
-    const w = viewport.clientWidth || window.innerWidth;
-    if (w >= 1024) return 2;   // desktop
-    return 1;                  // tablet y móvil
-  }
-
-  // alinear el scroll para que la izquierda del slide i toque el borde del viewport
-  function alignToIndex(i) {
-    const target = track.children[i];
-    if (!target) return;
-    viewport.scrollTo({ left: target.offsetLeft, behavior: 'auto' });
-  }
-
-  // encuentra el índice del slide más cercano a la posición actual
-  function findNearestIndex() {
-    const x = viewport.scrollLeft;
-    const children = Array.from(track.children);
-    let best = 0, bestDelta = Infinity;
-    for (let i = 0; i < children.length; i++) {
-      const d = Math.abs(children[i].offsetLeft - x);
-      if (d < bestDelta) { best = i; bestDelta = d; }
-    }
-    return best;
-  }
-
-  // normaliza cuando entramos en clones (bucle infinito sin “salto” visible)
-  const _onScrollNormalize = debounce(() => {
-    const total = baseReviews.length;
-    if (!total) return;
-
-    const i = findNearestIndex();
-    const firstReal = cloneCount;
-    const lastRealStart = cloneCount + total - 1; // start de la última tarjeta real
-
-    if (i < firstReal) {
-      // estamos en clones de la izquierda → saltar al original equivalente
-      alignToIndex(i + total);
-    } else if (i > lastRealStart) {
-      // estamos en clones de la derecha → saltar al original equivalente
-      alignToIndex(i - total);
-    }
-  }, 80);
-
-  function initControls() {
-    // flechas SIEMPRE activas en modo infinito
-    prevBtn?.addEventListener('click', () => scrollByPage(-1));
-    nextBtn?.addEventListener('click', () => scrollByPage( 1));
-    // teclado (viewport enfocable)
-    viewport.setAttribute('tabindex', '0');
-    viewport.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowLeft')  scrollByPage(-1);
-      if (e.key === 'ArrowRight') scrollByPage( 1);
+      // Puntos (móvil) y flechas (ordenador)
+      var cards = Array.prototype.slice.call(track.children);
+      dots.innerHTML = cards.map(function () { return '<i></i>'; }).join('');
+      var dotEls = Array.prototype.slice.call(dots.children);
+      var current = function () {
+        var x = track.scrollLeft, best = 0, bd = Infinity;
+        cards.forEach(function (c, i) { var dd = Math.abs(c.offsetLeft - track.offsetLeft - x); if (dd < bd) { bd = dd; best = i; } });
+        return best;
+      };
+      var paint = function () { var i = current(); dotEls.forEach(function (el, j) { el.classList.toggle('is-on', i === j); }); };
+      track.addEventListener('scroll', function () { window.requestAnimationFrame(paint); }, { passive: true });
+      paint();
+      var step = function (dir) { track.scrollBy({ left: dir * (cards[0].offsetWidth + 16), behavior: 'smooth' }); };
+      carousel.querySelector('.reviews__arrow--prev').addEventListener('click', function () { step(-1); });
+      carousel.querySelector('.reviews__arrow--next').addEventListener('click', function () { step(1); });
     });
-  }
-
-  function getPageWidth() {
-    return viewport.clientWidth || 0;
-  }
-
-  function scrollByPage(direction) {
-    const delta = getPageWidth() * (direction > 0 ? 1 : -1);
-    viewport.scrollBy({ left: delta, behavior: 'smooth' });
-  }
-
-  // reconstruir clones al cambiar de breakpoint (resize)
-  function rebuildOnResize() {
-    const newCount = getVisibleCount();
-    if (newCount !== cloneCount) buildCarousel(); // repinta y recoloca
-  }
-
-  // debounce utilitario
-  function debounce(fn, ms) {
-    let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
-  }
-
-  document.addEventListener('DOMContentLoaded', loadReviews);
+  })();
 </script>

@@ -1,264 +1,102 @@
-// src/scss/components/_reviews.scss
+// Reseñas de Google: bloque oscuro de marca, nota grande y tarjetas crema
+// en carrusel nativo (deslizar en el móvil, flechas en el ordenador).
 @use '@/scss/theme/variables' as *;
 @use '@/scss/theme/mixins' as *;
 
-/* Sección */
 .reviews {
-  padding: 2rem 4rem;
+  background: $color-black;
+  color: $color-cream;
+  padding-block: clamp(2.5rem, 6vw, 4.5rem);
+  scroll-margin-top: var(--header-h, #{$header-h});
+}
+.reviews__inner { @include container; }
 
-  // En móvil, 4rem (64px) por lado se comía un tercio de la pantalla.
-  // Bajamos a un margen lateral acorde al resto de secciones del sitio.
-  @include mq-mobile {
-    padding: 1.5rem 1rem;
-  }
+.reviews__top {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  h2 { margin: 0; color: $color-cream; font-size: clamp(1.8rem, 4vw, 2.4rem); letter-spacing: .02em; }
+}
+.reviews__eyebrow { margin: 0 0 .5rem; font-size: .75rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: $color-primary; }
+
+.reviews__score { display: flex; align-items: center; gap: .75rem; &[hidden] { display: none; } }
+.reviews__rating { font-family: $font-family-heading; font-size: clamp(3.2rem, 9vw, 4.2rem); line-height: .9; color: $color-primary; }
+.reviews__meta { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; font-weight: 600; }
+.reviews__stars { color: $color-mostaza; font-size: 1.15rem; letter-spacing: .1em; }
+
+.reviews__carousel { position: relative; &[hidden] { display: none; } }
+.reviews__track {
+  list-style: none; margin: 0; padding: .25rem 0 .5rem;
+  display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }
 
-/* -----------------------------------------------------------------
- * CABECERA: etiqueta + título a la izquierda, placa de valoración a la derecha
- * ----------------------------------------------------------------- */
-.reviews-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: $space-4;
-  margin-bottom: $space-6;
-}
-
-.reviews-heading {
-  #reviews-title {
-    margin: 0;
-  }
-}
-
-.reviews-badge {
-  display: inline-block;
-  background: $color-mostaza;
-  color: #412402;
-  font-family: $font-family-main;
-  font-size: 10px;
-  font-weight: $font-weight-bold;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 2px $space-2;
-  border-radius: 2px;
-  margin-bottom: $space-2;
-}
-
-/* Placa de valoración — estilo chapa industrial */
-.reviews-plate {
-  display: flex;
-  align-items: center;
-  gap: $space-3;
-  background: $color-asfalto;
-  border-top: 3px solid $color-mostaza;
-  padding: $space-2 $space-4;
-  flex-shrink: 0;
-}
-
-.reviews-plate__rating {
-  color: $color-white;
-  font-size: 1.375rem;
-  font-weight: $font-weight-bold;
-  line-height: 1;
-}
-
-.reviews-plate__meta {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.3;
-}
-
-.reviews-plate__stars {
-  color: $color-mostaza;
-  font-size: .75rem;
-  letter-spacing: 1px;
-}
-
-.reviews-plate__total {
-  color: rgba($color-white, .6);
-  font-size: .7rem;
-}
-
-/* Carrusel */
-.reviews-carousel {
-  position: relative;
-}
-
-/* Viewport con scroll horizontal + scroll-snap */
-.reviews-viewport {
-  overflow-x: auto;
-  overflow-y: visible;
-  -webkit-overflow-scrolling: touch;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-
-  /* padding para que el primer/último slide no queden pegados */
-  scroll-padding-left: 1rem;
-
-  /* --- Alto visual acorde a las cards (sombra incluida) --- */
-  padding-block: 1rem;   /* da “aire” arriba/abajo para la sombra */
-
-  /* BFC: evita colapsos de margen y mide altura por su contenido */
-  display: flow-root;
-}
-
-/* Pista de tarjetas */
-.reviews-track {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  gap: $space-6;
-  align-items: stretch;
-}
-
-/* Tarjeta: el <li> solo controla tamaño/snap, el <a> de dentro lleva el diseño */
 .review-card {
-  /* Scroll snap en cada tarjeta */
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-
-  /*
-    Tablet y móvil: 1 sola tarjeta visible, ancha, casi a pantalla completa,
-    para que la reseña se lea cómoda de un vistazo.
-    clamp(minimo, preferido, máximo) → evitamos cards gigantes en pantallas anchas.
-  */
-  min-width: clamp(16rem, 88vw, 28rem);
-  max-width: 30rem;
-
-  @include mq-desktop {
-    /* Desktop: 2 tarjetas visibles, cada una más ancha que antes */
-    min-width: clamp(20rem, 42vw, 30rem);
-    max-width: 32rem;
+  flex: 0 0 calc((100% - 2rem) / 3); scroll-snap-align: start; min-width: 0;
+  > a {
+    position: relative; height: 100%; box-sizing: border-box;
+    display: flex; flex-direction: column; gap: .6rem;
+    padding: 1.4rem 1.25rem 1.25rem; border-radius: 1rem;
+    background: $color-cream; color: $color-black; text-decoration: none;
+    transition: transform .2s ease;
+    &:hover { transform: translateY(-2px); }
+    &:focus-visible { @include focus-ring; }
+  }
+  &__quote { position: absolute; top: .2rem; right: 1rem; font-family: $font-family-heading; font-size: 4.5rem; line-height: 1; color: $color-primary; }
+  &__stars { color: #c98a00; letter-spacing: .1em; font-size: 1rem; }
+  &__text { margin: 0; font-size: .92rem; line-height: 1.55; @include clamp-lines(6); }
+  &__author {
+    margin-top: auto; padding-top: .5rem; display: flex; align-items: center; gap: .6rem;
+    strong { display: block; font-size: .9rem; }
+    small { display: block; font-size: .75rem; color: $color-grey-description; }
+  }
+  &__avatar {
+    flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%;
+    display: grid; place-items: center; background: $color-primary; color: $color-on-primary; font-weight: 800;
   }
 }
 
-/* Estilo "recibo/ticket" — toda la tarjeta es un enlace clicable */
-.review-card__link {
-  @include mq-mobile {
-    max-width: 280px;
-    margin: 0 auto;
-    border-right: 0.5px solid rgba($color-black, .3);
-    border-bottom: 0.5px solid rgba($color-black, .3);
+.reviews__arrow {
+  position: absolute; top: 50%; translate: 0 -50%; z-index: 1;
+  width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: $color-primary; color: $color-on-primary;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .3);
+  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  &--prev { left: -22px; }
+  &--next { right: -22px; }
+  &:focus-visible { @include focus-ring; }
+}
+
+.reviews__dots { display: none; }
+
+.reviews__actions {
+  display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.5rem;
+}
+.reviews__btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .6rem 1.2rem;
+  border-radius: $radius-btn; font-weight: 800; font-size: .95rem; text-decoration: none;
+  &--outline { border: 2px solid rgba($color-cream, .6); color: $color-cream; &:hover { border-color: $color-cream; } }
+  &--solid { background: $color-primary; color: $color-on-primary; }
+  &:focus-visible { @include focus-ring; }
+}
+
+@include mq-tablet {
+  .review-card { flex-basis: calc((100% - 1rem) / 2); }
+}
+
+@include mq-mobile {
+  .reviews__inner { width: 100%; }
+  .reviews__top, .reviews__actions { padding-inline: 1rem; }
+  .reviews__track { padding-inline: 1rem; scroll-padding-inline: 1rem; gap: .75rem; }
+  .review-card { flex-basis: 84%; }
+  .reviews__arrow { display: none; }
+  .reviews__dots {
+    display: flex; justify-content: center; gap: .4rem; margin-top: .75rem;
+    i { width: 6px; height: 6px; border-radius: 3px; background: rgba($color-cream, .35); transition: width .2s ease; }
+    i.is-on { width: 18px; background: $color-primary; }
   }
-  
-  display: flex;
-  flex-direction: column;
-  gap: $space-3;
-  text-decoration: none;
-  color: inherit;
-  cursor: pointer;
-
-  background: $color-white;
-  border-left: 3px solid $color-black;
-  border-top: 2px dashed rgba($color-black, .3);
-  border-radius: 20px;
-  padding: $space-6 $space-4 $space-4;
-
-  transition: border-left-color .2s ease, transform .2s ease;
-
-  &:hover {
-    border-left-color: $color-primary-hover;
-    transform: translateY(-2px);
-  }
-
-  &:active {
-    transform: translateY(0);
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
+  .reviews__actions { flex-direction: column; .reviews__btn { width: 100%; box-sizing: border-box; } }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .review-card__link {
-    transition: none;
-  }
+  .review-card > a, .reviews__dots i { transition: none; }
 }
-
-/* Cabezera de la tarjeta: autor + estrellas */
-.review-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-}
-
-.review-author {
-  font-weight: 600;
-  font-size: 1.1rem;
-  line-height: 1.5;
-  display: block;     /* se queda en su propia línea */
-
-}
-
-.review-stars  { 
-  letter-spacing: 1px; 
-  white-space: nowrap; 
-  font-size: .95rem; 
-  color: $color-mostaza;
-}
-
-/* Texto (con clamp) */
-.review-text {
-  margin: .25rem 0 0;
-  line-height: 1.8;
-  // texto ajustado y justificado para que no haya espacios innecesarios a la vista
-  text-align: justify;
-  text-justify: inter-word;
-  text-wrap: pretty;            /* Chrome/Safari modernos suavizan espacios */
-  hyphens: auto;                /* cortes silábicos según lang=es */
-  -webkit-hyphens: auto;
-  -ms-hyphens: auto;
-  overflow-wrap: anywhere;      /* permite romper palabras larguísimas */
-  word-break: normal;
-
-  @include clamp-lines(10);
-}
-
-/* Flechas */
-.reviews-arrow {
-  position: absolute;
-  top: 50%;
-  translate: 0 -50%;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 40px; height: 40px;
-  border: 1px solid rgba($color-dark-bg, .12);
-  border-radius: 999px;
-  background: rgba($color-black, .95);
-  backdrop-filter: blur(6px);
-  cursor: pointer;
-  transition: background-color .15s ease, transform .15s ease, opacity .15s ease;
-
-  &:hover { background: rgba($color-primary, .08); }
-  &:focus-visible { @include focus-ring; }
-  &:active { transform: translateY(-50%) scale(.98); }
-
-  &--prev { left: -.25rem; }
-  &--next { right: -.25rem; }
-
-  &:disabled {
-    opacity: .35;
-    pointer-events: none;
-  }
-
-  .material-symbols-outlined {
-    font-size: 22px;   /* icono dentro del botón de 40x40 */
-    line-height: 1;
-  }
-}
-
-/* Skeleton simple (si lo usas) */
-#reviews-skeleton {
-  width: 100%;
-  height: 2.25rem;
-  border-radius: 8px;
-  background: linear-gradient(90deg, rgba($color-black, .05) 0%, rgba($color-black, .08) 50%, rgba($color-black, .05) 100%);
-  background-size: 200% 100%;
-  animation: reviews-skeleton 1.2s ease-in-out infinite;
-}
-@keyframes reviews-skeleton { 0% {background-position:0 0;} 100% {background-position:200% 0;} }

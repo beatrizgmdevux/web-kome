@@ -21,6 +21,7 @@ export async function handler() {
           author_name: r.authorAttribution?.displayName ?? 'Cliente',
           author_url: r.authorAttribution?.uri ?? '#',
           rating: r.rating,
+          when: r.relativePublishTimeDescription ?? '',
           text: r.text?.text ?? ''
         }))
       });
@@ -46,6 +47,7 @@ export async function handler() {
           author_name: r.author_name,
           author_url: r.author_url,
           rating: r.rating,
+          when: r.relative_time_description ?? '',
           text: r.text ?? ''
         }))
       });
