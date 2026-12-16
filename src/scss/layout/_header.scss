@@ -33,4 +33,16 @@
       height: 48px;
     }
   }
+
+  // Logo navideño: más alto por el gorro, con margen negativo para que la
+  // cabecera no cambie de altura.
+  &--xmas img {
+    height: 80px;
+    margin: -4px 0 -4px;
+
+    @include mq-mobile {
+      height: 60px;
+      margin: -8px 0 -4px;
+    }
+  }
 }
