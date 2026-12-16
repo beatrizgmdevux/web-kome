@@ -183,7 +183,21 @@ html.has-announcement-open body {
   }
 
   @include mq-mobile {
-    li { flex-direction: column; gap: .15rem; strong { text-align: left; white-space: normal; } }
+    li { padding: .5rem .75rem; font-size: .8rem; gap: $space-2; }
+  }
+}
+
+.announcement-modal--navidad .announcement-modal__card {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+}
+
+@include mq-mobile {
+  .announcement-modal--navidad {
+    .announcement-modal__image { width: 56px; margin-bottom: $space-2; }
+    .announcement-modal__title { font-size: 1.5rem; margin-bottom: $space-3; }
+    .xmas-hours { margin-bottom: $space-3; }
+    .xmas-wish { font-size: 1.15rem; }
   }
 }
 
