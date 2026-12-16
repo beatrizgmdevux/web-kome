@@ -18,6 +18,7 @@
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: .75rem; .btn { margin-top: .5rem; font-weight: 700; } }
 .pickup-note { margin: 1rem 0 0; font-size: .8rem; color: $color-grey; }
+.pickup-note a { color: $color-primary-text; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; display: inline-block; padding: .35rem 0; }
 .hero-product {
   position: relative; margin: 0; border-radius: 1.25rem; overflow: hidden;
   img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }

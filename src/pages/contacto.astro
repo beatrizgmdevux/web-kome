@@ -1,5 +1,5 @@
 ---
-import { ORDER_URL } from "../data/site";
+import { GLOVO_URL, ORDER_URL } from "../data/site";
 import Button from "../components/Button.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
@@ -22,7 +22,7 @@ const pageDescription = "Dirección, horario y teléfono de Asador Kome Kome en 
           children="Pide ahora tu campero"
         ></Button>
 
-        <p class="pickup-note">Solo recogida en el local · Sin reparto a domicilio</p>
+        <p class="pickup-note">Recogida en el local · <a href={GLOVO_URL} target="_blank" rel="noopener">A domicilio con Glovo ↗</a></p>
 
         <!-- Aviso de la tarjeta de fidelidad (sin detalles de la promo hasta confirmarlos) -->
         <p class="contact-note">Pregunta por nuestra tarjeta de fidelidad</p>

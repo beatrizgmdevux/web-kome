@@ -4,10 +4,10 @@ import Button from '../components/Button.astro';
 import Reviews from '@/components/Reviews.astro';
 import Faq from '@/components/Faq.astro';
 import rawMenu from '@/data/menu.json';
-import { ORDER_URL } from '@/data/site';
+import { GLOVO_URL, ORDER_URL } from '@/data/site';
 
-const pageTitle = "Asador de pollos y camperos en Torremolinos | Kome Kome";
-const pageDescription = "Pollo asado, camperos malagueños y burgers en Torremolinos, junto al Parque de la Batería. Pide online y recoge en Asador Kome Kome.";
+const pageTitle = "Camperos y pollo asado en Torremolinos · Para llevar y a domicilio | Kome Kome";
+const pageDescription = "Camperos malagueños, burgers y pollo asado en Torremolinos, junto al Parque de la Batería. Pide online para recoger o a domicilio con Glovo.";
 
 const categoryLabels: Record<string, string> = {
   'Nuestros camperos': 'Camperos', 'Ensaladas de la huerta': 'Ensaladas',
@@ -199,12 +199,12 @@ function normalizeItem(it: Item): ProcessedItem {
         <span class="eyebrow">Asador de pollos Kome Kome · Torremolinos</span>
         <span class="hero-title__slogan">Tu próximo<br />antojo está aquí.</span>
       </h1>
-      <p class="hero-description">Camperos bien cargados, burgers y pollo asado. Pide online y ven a recogerlo junto al Parque de la Batería.</p>
+      <p class="hero-description">Camperos bien cargados, burgers y pollo asado. Pide online y recógelo junto al Parque de la Batería, o pídelo a domicilio.</p>
       <div class="hero-actions">
         <Button href={ORDER_URL} variant="primary" target="_blank" rel="noopener" children="Pedir online ↗" />
         <Button href="/#carta" variant="secondary" children="Ver la carta" />
       </div>
-      <p class="pickup-note">Solo recogida en el local · Sin reparto a domicilio</p>
+      <p class="pickup-note">Recogida en el local · <a href={GLOVO_URL} target="_blank" rel="noopener">A domicilio con Glovo ↗</a></p>
     </div>
     <figure class="hero-product">
       <img src="/products/sibarita-960.webp" srcset="/products/sibarita-480.webp 480w, /products/sibarita-960.webp 960w" sizes="(max-width: 767px) calc(100vw - 32px), 50vw" width="960" height="720" alt="Campero Sibarita con pollo asado, mayonesa trufada, col, cebolla caramelizada y huevo frito" fetchpriority="high" />
@@ -235,7 +235,7 @@ function normalizeItem(it: Item): ProcessedItem {
     suave y navegación sticky.
   -->
   <section id="carta" class="menu" aria-labelledby="menu-title">
-    <div class="section-intro"><div><p class="eyebrow">Elige tu antojo</p><h2 id="menu-title">Nuestra carta</h2></div><p>Consulta aquí. Pide online para recoger.</p></div>
+    <div class="section-intro"><div><p class="eyebrow">Elige tu antojo</p><h2 id="menu-title">Nuestra carta</h2></div><p>Consulta aquí. Pide online para recoger o a domicilio con Glovo.</p></div>
 
     <!-- 
       NAVEGACIÓN STICKY DE CATEGORÍAS

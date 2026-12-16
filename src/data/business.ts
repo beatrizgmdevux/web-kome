@@ -3,7 +3,7 @@
 // Si cambia el horario, el teléfono o la dirección, cámbialo aquí y en el
 // Footer para que todo coincida.
 import rawMenu from '@/data/menu.json';
-import { ORDER_URL } from '@/data/site';
+import { GLOVO_URL, ORDER_URL } from '@/data/site';
 
 export const SITE_URL = 'https://asadorkomekome.netlify.app';
 
@@ -11,7 +11,7 @@ export const BUSINESS = {
   name: 'Asador Kome Kome',
   alternateName: 'Asador de pollos Kome Kome',
   description:
-    'Asador de pollos en Torremolinos (Málaga): pollo asado, camperos malagueños, burgers, entrepanes y ensaladas. Pedidos online para recoger en el local, junto al Parque de la Batería. Sin reparto a domicilio.',
+    'Asador de pollos en Torremolinos (Málaga): pollo asado, camperos malagueños, burgers, entrepanes y ensaladas. Pedidos online para recoger en el local, junto al Parque de la Batería, y a domicilio a través de Glovo.',
   telephone: '+34952376259',
   telephoneDisplay: '952 37 62 59',
   email: 'hamburgueseria.komekome20@gmail.com',
@@ -25,6 +25,7 @@ export const BUSINESS = {
   mapsUrl: 'https://www.google.com/maps/place/Asador+de+pollos+Kome+Kome/@36.6146154,-4.5090629,17z/data=!4m6!3m5!1s0xd72fb8856eebdc1:0xf399a48f9f5e2c92!8m2!3d36.6146154!4d-4.5090629!16s%2Fg%2F1q5bp42zn',
   instagram: 'https://www.instagram.com/komekomehamb/',
   orderUrl: ORDER_URL,
+  glovoUrl: GLOVO_URL,
   // Horario: miércoles a sábado mediodía y noche, domingo solo mediodía.
   hours: [
     { days: ['Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '12:00', closes: '16:00' },

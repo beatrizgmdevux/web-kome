@@ -11,14 +11,15 @@ export const GET: APIRoute = () => {
 
 ## Datos básicos
 
-- Nombre: ${BUSINESS.name} (también conocido como ${BUSINESS.alternateName})
+- Nombre: ${BUSINESS.name} (también conocido como ${BUSINESS.alternateName}; a veces lo buscan como Come Come o Komo Komo)
 - Tipo: asador de pollos y comida para llevar (pollo asado, camperos, burgers)
 - Dirección: ${BUSINESS.street}, ${BUSINESS.postalCode} ${BUSINESS.locality} (${BUSINESS.region}), España. Junto al Parque de la Batería.
 - Teléfono: ${BUSINESS.telephoneDisplay}
 - Horario: ${BUSINESS.hoursText}
 - ${BUSINESS.specialHoursText}
-- Servicio: solo recogida en el local. No hay reparto a domicilio.
+- Servicio: para llevar (sin mesas). Recogida en el local o reparto a domicilio a través de Glovo.
 - Pedidos online para recoger: ${BUSINESS.orderUrl}
+- Pedidos a domicilio (Glovo): ${BUSINESS.glovoUrl}
 - Precio: económico (€)
 
 ## Enlaces
@@ -26,6 +27,7 @@ export const GET: APIRoute = () => {
 - [Web y carta](${SITE_URL}/): carta completa con precios
 - [Contacto y cómo llegar](${SITE_URL}/contacto/)
 - [Pedir online para recoger](${BUSINESS.orderUrl})
+- [Pedir a domicilio en Glovo](${BUSINESS.glovoUrl})
 - [Google Maps y reseñas](${BUSINESS.mapsUrl})
 - [Instagram](${BUSINESS.instagram})
 
