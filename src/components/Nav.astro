@@ -8,6 +8,25 @@ const isHome = Astro.url.pathname === '/';
     <a class="site-logo" href="/">
       <img src="/NuevoLogoWhite250px.png" alt="Kome Kome" />
     </a>
+    {/*
+      Logo navideño: se pone solo entre XMAS_START y XMAS_END (hora de España)
+      y después vuelve el logo normal sin tocar nada. Para otra Navidad,
+      cambia las dos fechas.
+    */}
+    <script is:inline>
+      (function () {
+        var XMAS_START = new Date('2026-12-01T00:00:00+01:00');
+        var XMAS_END = new Date('2027-01-07T00:00:00+01:00');
+        var now = new Date();
+        if (now < XMAS_START || now >= XMAS_END) return;
+        var link = document.currentScript.previousElementSibling;
+        var img = link && link.querySelector('img');
+        if (!img) return;
+        img.src = '/logo-navidad.webp';
+        img.alt = 'Kome Kome (logo de Navidad)';
+        link.classList.add('site-logo--xmas');
+      })();
+    </script>
 
     <a class="header-order" href={ORDER_URL} target="_blank" rel="noopener">Pedir online <span aria-hidden="true">↗</span></a>
 

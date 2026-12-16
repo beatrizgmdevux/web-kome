@@ -82,3 +82,127 @@ html.has-announcement-open,
 html.has-announcement-open body {
   overflow: hidden;
 }
+
+/* ===========================
+ * Variante navideña: tarjeta oscura, logo con gorro y nieve
+ * =========================== */
+.announcement-modal--navidad {
+  .announcement-modal__card {
+    overflow: hidden;
+    background: $color-black;
+    color: $color-cream;
+    border-top: 0;
+    border: 2px solid $color-primary;
+    border-radius: 1.25rem;
+    max-width: 440px;
+    padding: $space-6 $space-6 $space-6;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+
+    @include mq-mobile { padding: $space-6 $space-4 $space-4; }
+  }
+
+  .announcement-modal__close {
+    color: $color-cream;
+    z-index: 2;
+    &:hover { color: $color-primary; }
+  }
+
+  .announcement-modal__snow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .flake {
+    position: absolute;
+    top: -10px;
+    left: var(--x);
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: $color-cream;
+    opacity: .85;
+    animation: kk-snow var(--d) linear var(--delay) infinite;
+
+    &--teal { background: $color-primary; }
+  }
+
+  // Sin animación para quien la tiene desactivada en su dispositivo:
+  // los copos se quedan quietos repartidos por la parte de arriba.
+  @media (prefers-reduced-motion: reduce) {
+    .flake { animation: none; top: calc(var(--x) * 2.2); }
+  }
+
+  .announcement-modal__image {
+    position: relative;
+    display: block;
+    width: 84px;
+    height: auto;
+    margin: 0 auto $space-3;
+  }
+
+  .announcement-modal__title {
+    position: relative;
+    color: $color-cream;
+    font-size: clamp(1.6rem, 6vw, 2rem);
+    letter-spacing: .02em;
+    margin-bottom: $space-4;
+  }
+
+  .announcement-modal__content { position: relative; z-index: 1; }
+  .announcement-modal__image, .announcement-modal__title { z-index: 1; }
+}
+
+.xmas-hours {
+  list-style: none;
+  margin: 0 0 $space-4;
+  padding: 0;
+  text-align: left;
+  border-radius: .75rem;
+  overflow: hidden;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: $space-3;
+    padding: .7rem 1rem;
+    background: #322b2a;
+    font-size: .9rem;
+
+    & + li { border-top: 1px solid rgba($color-cream, .12); }
+    span { color: rgba($color-cream, .8); }
+    strong { color: $color-cream; text-align: right; white-space: nowrap; }
+  }
+
+  .xmas-hours__closed {
+    background: $color-primary;
+    span, strong { color: $color-on-primary; }
+  }
+
+  @include mq-mobile {
+    li { flex-direction: column; gap: .15rem; strong { text-align: left; white-space: normal; } }
+  }
+}
+
+.xmas-back {
+  margin: 0 0 $space-2;
+  font-weight: 800;
+  color: $color-primary;
+}
+
+.xmas-wish {
+  margin: 0;
+  font-family: $font-family-heading;
+  font-size: 1.4rem;
+  letter-spacing: .03em;
+  color: $color-cream;
+}
+
+@keyframes kk-snow {
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(var(--drift), 300px); }
+  100% { transform: translate(0, 640px); }
+}

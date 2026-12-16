@@ -24,6 +24,14 @@
   figcaption { position: absolute; left: 1rem; bottom: 1rem; right: 1rem; background: $color-cream; padding: .75rem 1rem; border-radius: .5rem; display: flex; flex-direction: column; }
   figcaption span { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; }
   figcaption strong { font-size: 1.1rem; }
+  // Etiqueta "¡Novedad!" en la esquina de la foto (quitar del index.astro cuando deje de ser novedad)
+  &__badge {
+    position: absolute; top: 1rem; right: 1rem; transform: rotate(4deg);
+    background: $color-primary; color: $color-on-primary;
+    font-family: $font-family-main; font-weight: 800; text-transform: uppercase; font-size: .95rem; letter-spacing: .1em; line-height: 1;
+    padding: .55rem 1rem .5rem; border-radius: .5rem;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+  }
 }
 .featured { @include container; padding-block: 1rem 3rem; }
 .section-intro { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2rem); letter-spacing: .02em; } > p { margin: 0; font-size: .875rem; color: $color-grey; } a { color: $color-primary-text; font-size: .875rem; font-weight: 700; text-underline-offset: 4px; } }

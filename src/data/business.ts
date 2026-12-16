@@ -102,7 +102,7 @@ export function restaurantSchema({ withMenu = false } = {}) {
     description: BUSINESS.description,
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/NuevoLogoBlack640px.png`,
-    image: [`${SITE_URL}/pollo.jpg`, `${SITE_URL}/products/yankee-960.webp`],
+    image: [`${SITE_URL}/pollo.jpg`, `${SITE_URL}/products/sibarita-960.webp`],
     telephone: BUSINESS.telephone,
     email: BUSINESS.email,
     priceRange: '€',

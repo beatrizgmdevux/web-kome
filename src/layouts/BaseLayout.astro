@@ -110,12 +110,21 @@ const defaultImage = siteUrl + "/pollo.jpg";
     */}
     <ClosureModal
       id="navidad-2026-12"
-      icon="🎄"
-      title="Horario de Navidad y vacaciones"
-      message="Lunes 14 y martes 15 de diciembre: cerrado. Del miércoles 16 al martes 22: todos los días de 12:00 a 16:00 y de 20:00 a 23:00. Miércoles 23: solo de 12:00 a 16:00. Del 24 de diciembre al 6 de enero cerramos por vacaciones y volvemos el miércoles 7 de enero. ¡Felices fiestas!"
+      variant="navidad"
+      image="/logo-navidad.webp"
+      title="Horario de Navidad"
+      message="Hasta el martes 22 de diciembre abrimos todos los días de 12:00 a 16:00 y de 20:00 a 23:00. Miércoles 23: solo de 12:00 a 16:00. Del 24 de diciembre al 6 de enero cerramos por vacaciones. Volvemos el miércoles 7 de enero. Felices fiestas."
       startDate="2026-12-13T00:00:00+01:00"
       endDate="2027-01-07T00:00:00+01:00"
-    />
+    >
+      <ul class="xmas-hours">
+        <li><span>Hasta el mar 22 dic</span><strong>12:00–16:00 · 20:00–23:00</strong></li>
+        <li><span>Miércoles 23 dic</span><strong>12:00–16:00</strong></li>
+        <li class="xmas-hours__closed"><span>24 dic – 6 ene</span><strong>Cerrado por vacaciones</strong></li>
+      </ul>
+      <p class="xmas-back">Volvemos el miércoles 7 de enero</p>
+      <p class="xmas-wish">Felices fiestas</p>
+    </ClosureModal>
 
     <!-- Altura real del header expuesta a CSS -->
     <script is:inline>
