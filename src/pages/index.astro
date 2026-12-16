@@ -28,6 +28,46 @@ const featured = [
   return { ...product, description: item.description, price };
 });
 
+
+// Destacados con foto al principio de cada pestaña de la carta.
+// Solo fotos reales (public/products/<imagen>-480/960.webp). Nombre, precio e
+// ingredientes salen de menu.json: aquí solo se elige el plato y su foto.
+const PHOTO_PICKS: Record<string, { name: string; image: string }[]> = {
+  'Nuestro fuerte': [
+    { name: 'Pollo asado', image: 'pollo-asado' },
+  ],
+  'Nuestros camperos': [
+    { name: 'Como una cabra!!', image: 'como-una-cabra' },
+    { name: 'Yankee', image: 'yankee' },
+    { name: 'Pollo Mixto', image: 'pollo-mixto' },
+  ],
+  'Para compartir': [
+    { name: 'Patatas gochas', image: 'patatas-gochas' },
+    { name: 'Patatas Kome Kome', image: 'patatas-kome-kome' },
+    { name: 'Pollo cajún', image: 'pollo-cajun' },
+  ],
+  'Entrepanes': [
+    { name: 'Alobaito', image: 'alobaito' },
+    { name: 'Shawarma', image: 'shawarma' },
+  ],
+  'Burgers': [
+    { name: 'Ibérica', image: 'iberica' },
+    { name: 'La Crunchy', image: 'la-crunchy' },
+  ],
+  'Ensaladas de la huerta': [
+    { name: 'Especial', image: 'ensalada-especial' },
+  ],
+};
+const cleanName = (n: string) => n.replace('🆕', '').trim();
+const photoPicks = (category: string) =>
+  (PHOTO_PICKS[category] ?? []).map((pick) => {
+    const item = (rawMenu as any)[category]?.items.find((i: any) => cleanName(i.name) === pick.name);
+    if (!item) return null;
+    const price = typeof item.price === 'string' ? item.price : `Desde ${Object.values(item.price)[0]}`;
+    const isNew = item.badge === 'new' || String(item.name).includes('🆕');
+    return { ...pick, price, description: item.description ?? '', isNew };
+  }).filter(Boolean) as { name: string; image: string; price: string; description: string; isNew: boolean }[];
+
 /**
  * CARTA — lógica trasladada desde la antigua página /carta
  * ================================================================
@@ -315,6 +355,24 @@ function normalizeItem(it: Item): ProcessedItem {
         {/* Descripción de categoría si existe */}
         {c.description && (
           <p class="category-description">{c.description}</p>
+        )}
+
+        {/* Destacados con foto de la categoría (si tiene) */}
+        {photoPicks(c.label).length > 0 && (
+          <div class="menu-photos">
+            <p class="menu-photos__title">Destacados en foto</p>
+            <ul class="menu-photos__row">
+              {photoPicks(c.label).map((p) => (
+                <li class="menu-photo">
+                  <img src={`/products/${p.image}-480.webp`} srcset={`/products/${p.image}-480.webp 480w, /products/${p.image}-960.webp 960w`} sizes="(max-width: 767px) 74vw, 300px" width="480" height="360" loading="lazy" decoding="async" alt={p.name} />
+                  <div class="menu-photo__body">
+                    <div class="menu-photo__head"><strong>{p.name}{p.isNew && <span class="badge badge--new">Nuevo</span>}</strong><span>{p.price}</span></div>
+                    {p.description && <p>{p.description}</p>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
 
         {/* Lista de items de la categoría */}
