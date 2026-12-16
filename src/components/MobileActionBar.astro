@@ -1,0 +1,24 @@
+---
+// Barra fija abajo solo en el móvil: aparece cuando los botones del inicio
+// ya no se ven, para tener siempre a mano las tres formas de pedir.
+import { BUSINESS } from '@/data/business';
+import { GLOVO_URL, ORDER_URL } from '@/data/site';
+---
+<nav class="action-bar" id="action-bar" aria-label="Pedir" data-hidden="true">
+  <a class="action-bar__btn action-bar__btn--primary" href={ORDER_URL} target="_blank" rel="noopener">Recoger</a>
+  <a class="action-bar__btn action-bar__btn--cream" href={GLOVO_URL} target="_blank" rel="noopener">A domicilio</a>
+  <a class="action-bar__btn action-bar__btn--dark" href={`tel:${BUSINESS.telephone}`}>Llamar</a>
+</nav>
+<script is:inline>
+  (function () {
+    var bar = document.getElementById('action-bar');
+    var hero = document.getElementById('hero-actions');
+    var footer = document.querySelector('footer');
+    if (!bar || !hero || !('IntersectionObserver' in window)) { if (bar) bar.dataset.hidden = 'false'; return; }
+    document.body.classList.add('has-action-bar');
+    var heroVisible = true, footerVisible = false;
+    var update = function () { bar.dataset.hidden = String(heroVisible || footerVisible); };
+    new IntersectionObserver(function (e) { heroVisible = e[0].isIntersecting; update(); }).observe(hero);
+    if (footer) new IntersectionObserver(function (e) { footerVisible = e[0].isIntersecting; update(); }).observe(footer);
+  })();
+</script>

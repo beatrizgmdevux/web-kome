@@ -1,0 +1,81 @@
+// Rediseño de la portada pensado para el móvil (92 % de las visitas):
+// estado abierto/cerrado, nota de Google, tres formas de pedir, destacados en
+// carrusel, carta en pestañas y barra fija con las acciones.
+@use '@/scss/theme/variables' as *;
+@use '@/scss/theme/mixins' as *;
+
+/* Abierto / cerrado ahora */
+.open-status {
+  display: inline-flex; align-items: center; gap: .5rem;
+  margin: 0 0 1rem; padding: .4rem .8rem; border-radius: 999px;
+  background: #fff; box-shadow: 0 1px 4px rgba($color-black, .08);
+  font-size: .8rem; font-weight: 700; color: $color-black;
+  &[hidden] { display: none; }
+}
+.open-status__dot {
+  width: .55rem; height: .55rem; border-radius: 50%; background: #9b9b9b; flex: none;
+  &.is-open { background: #2f9e5b; box-shadow: 0 0 0 3px rgba(#2f9e5b, .2); }
+}
+
+/* Nota de Google */
+.hero-rating {
+  display: inline-flex; align-items: center; gap: .35rem;
+  margin: 0 0 1rem; min-height: 44px;
+  font-size: .9rem; color: $color-black; text-decoration: none;
+  strong { font-weight: 800; }
+  &__stars { color: $color-mostaza; font-size: 1.1rem; }
+  &:hover { text-decoration: underline; text-underline-offset: 4px; }
+  &[hidden] { display: none; }
+}
+
+/* Las tres formas de pedir */
+.hero-actions--order {
+  display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; max-width: 460px;
+  .btn { margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; min-height: 56px; padding: .6rem .75rem; font-weight: 800; font-size: 1rem; line-height: 1.15; }
+  .btn small { display: block; font-size: .72rem; font-weight: 600; margin-top: .15rem; }
+  .btn.secondary { background: $color-cream; border-color: $color-black; }
+  .hero-call {
+    grid-column: 1 / -1; min-height: 48px; font-size: .95rem; font-weight: 700;
+    border: 2px solid rgba($color-black, .15); border-radius: $radius-btn;
+  }
+}
+.hero-copy .pickup-note a { font-size: .85rem; min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Destacados: carrusel horizontal en el móvil */
+@include mq-mobile {
+  .featured { padding-inline: 0; }
+  .featured .section-intro { padding-inline: 1rem; }
+  .featured-grid {
+    display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory;
+    padding: 0 1rem .5rem; scroll-padding-inline: 1rem; scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+  }
+  .featured-grid .product-card { flex: 0 0 72%; scroll-snap-align: start; }
+  .featured-grid .product-card p { display: block; @include clamp-lines(3); }
+}
+
+/* Carta en pestañas (solo con JS; sin JS se ve todo) */
+.menu--tabs .category-section:not(.is-active) { display: none; }
+.menu--tabs .category-section { scroll-margin-top: calc(var(--sticky-total, 120px) + 8px); }
+
+/* Barra fija con las acciones (solo móvil) */
+.action-bar { display: none; }
+@include mq-mobile {
+  .action-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1500;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .5rem;
+    padding: .6rem .75rem calc(.6rem + env(safe-area-inset-bottom));
+    background: $color-black; box-shadow: 0 -4px 16px rgba(0, 0, 0, .2);
+    transition: transform .25s ease;
+    &[data-hidden='true'] { transform: translateY(110%); }
+  }
+  .action-bar__btn {
+    display: flex; align-items: center; justify-content: center; min-height: 48px; border-radius: $radius-btn;
+    font-family: $font-family-main; font-weight: 800; font-size: .9rem; text-decoration: none;
+    &--primary { background: $color-primary; color: $color-on-primary; }
+    &--cream { background: $color-cream; color: $color-black; }
+    &--dark { background: #3a3332; color: $color-cream; }
+  }
+  body.has-action-bar footer { padding-bottom: 5.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .action-bar { transition: none; } }

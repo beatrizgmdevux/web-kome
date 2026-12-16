@@ -110,6 +110,18 @@ const flakes = Array.from({ length: 34 }, (_, i) => {
     }
     if (alreadyClosed) return;
 
+    // Si el aviso de cookies está en pantalla, esperamos a que lo responda:
+    // así no salen dos ventanas a la vez tapando media pantalla en el móvil.
+    let hasConsent = true;
+    try {
+      hasConsent = !!localStorage.getItem('kk-cookie-consent'); // misma clave que CookieBanner.astro
+    } catch {
+      /* sin localStorage el banner sale siempre: no esperamos */
+    }
+    if (!hasConsent) {
+      document.addEventListener('kk:consent-updated', () => openModal(modal, storageKey), { once: true });
+      return;
+    }
     openModal(modal, storageKey);
   }
 
