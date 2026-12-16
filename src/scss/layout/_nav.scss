@@ -64,9 +64,11 @@
   right: 0;
   z-index: 1001;
 
-  /* Full-width sheet */
+  /* Full-width sheet (border-box: con el padding no debe pasar del ancho de pantalla) */
   inline-size: 100%;
   max-inline-size: none;
+  box-sizing: border-box;
+  * { box-sizing: border-box; }
 
   /* Cerrado (animación sutil desde arriba) */
   visibility: hidden;

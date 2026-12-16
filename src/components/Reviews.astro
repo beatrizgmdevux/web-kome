@@ -7,7 +7,7 @@ const TITLE = 'Nuestros clientes';
 const GOOGLE_REVIEWS_URL = "https://www.google.com/maps/place/Asador+de+pollos+Kome+Kome/@36.6147093,-4.5092393,19.07z/data=!4m6!3m5!1s0xd72fb8856eebdc1:0xf399a48f9f5e2c92!8m2!3d36.6146154!4d-4.5090629!16s%2Fg%2F1q5bp42zn?authuser=0&entry=ttu&g_ep=EgoyMDI1MDkwMi4wIKXMDSoASAFQAw%3D%3D";
 ---
 
-<section class="reviews" aria-labelledby="reviews-title" role="region" lang="es" data-reviews-url={GOOGLE_REVIEWS_URL}>
+<section id="resenas" class="reviews" aria-labelledby="reviews-title" role="region" lang="es" data-reviews-url={GOOGLE_REVIEWS_URL}>
 
   <!-- Cabecera: etiqueta + título a la izquierda, placa de valoración a la derecha -->
   <div class="reviews-top">
@@ -57,9 +57,9 @@ const GOOGLE_REVIEWS_URL = "https://www.google.com/maps/place/Asador+de+pollos+K
 
   async function loadReviews() {
     try {
-      const res = await fetch('/.netlify/functions/reviews');
-      if (!res.ok) throw new Error('Respuesta no OK: ' + res.status);
-      const data = await res.json();
+      // La portada ya pide estos datos para la nota de Google del inicio: se reutilizan.
+      const data = await (window.kkReviewsData ?? fetch('/.netlify/functions/reviews').then((r) => (r.ok ? r.json() : null)));
+      if (!data) throw new Error('Sin datos de reseñas');
 
       baseReviews = Array.isArray(data.reviews) ? data.reviews.slice(0, LIMIT) : [];
       const rating  = data.rating ?? null;

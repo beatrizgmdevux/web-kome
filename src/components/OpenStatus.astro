@@ -1,0 +1,60 @@
+---
+// "Abierto ahora · hasta las 16:00" / "Cerrado · abrimos ...".
+// Se calcula en el navegador con la hora de Madrid, a partir del horario de
+// src/data/business.ts (incluido el horario especial). Sin JS no se muestra.
+import { BUSINESS } from '@/data/business';
+const hours = BUSINESS.hours;
+const special = BUSINESS.specialHours ?? [];
+---
+<p class="open-status" id="open-status" hidden aria-live="polite"></p>
+<script is:inline define:vars={{ hours, special }}>
+  (function () {
+    var el = document.getElementById('open-status');
+    if (!el) return;
+    var EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var ES = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+    var MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+    // Fecha y hora actuales en Madrid
+    var parts = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
+      .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+    var today = new Date(Date.UTC(+parts.year, +parts.month - 1, +parts.day));
+    var nowMin = (+parts.hour % 24) * 60 + +parts.minute;
+    var toMin = function (t) { var x = t.split(':'); return +x[0] * 60 + +x[1]; };
+    var iso = function (d) { return d.toISOString().slice(0, 10); };
+
+    // Tramos de un día: horario especial si existe para esa fecha, si no el habitual
+    function slots(d) {
+      var key = iso(d);
+      var sp = special.filter(function (s) { return s.from <= key && key <= s.to; });
+      var list = sp.length ? sp : hours.filter(function (h) { return h.days.indexOf(EN[d.getUTCDay()]) !== -1; });
+      return list
+        .filter(function (s) { return s.opens !== s.closes; }) // 00:00-00:00 = cerrado
+        .map(function (s) { return [toMin(s.opens), toMin(s.closes)]; })
+        .sort(function (a, b) { return a[0] - b[0]; });
+    }
+
+    var todaySlots = slots(today);
+    var open = todaySlots.find(function (s) { return nowMin >= s[0] && nowMin < s[1]; });
+    var hhmm = function (m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+
+    if (open) {
+      el.innerHTML = '<span class="open-status__dot is-open" aria-hidden="true"></span>Abierto ahora · hasta las ' + hhmm(open[1]);
+    } else {
+      var text = null;
+      var later = todaySlots.find(function (s) { return s[0] > nowMin; });
+      if (later) text = 'abrimos hoy a las ' + hhmm(later[0]);
+      for (var i = 1; !text && i <= 21; i++) {
+        var d = new Date(today.getTime() + i * 864e5);
+        var s = slots(d)[0];
+        if (!s) continue;
+        var when = i === 1 ? 'mañana' : i < 7 ? 'el ' + ES[d.getUTCDay()] : 'el ' + ES[d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' + MES[d.getUTCMonth()];
+        text = 'abrimos ' + when + ' a las ' + hhmm(s[0]);
+      }
+      if (!text) return;
+      el.innerHTML = '<span class="open-status__dot" aria-hidden="true"></span>Cerrado ahora · ' + text;
+    }
+    el.hidden = false;
+  })();
+</script>

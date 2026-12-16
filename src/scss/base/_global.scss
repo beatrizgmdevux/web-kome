@@ -2,9 +2,12 @@
 @use '@/scss/theme/mixins' as *;
 @use '@/scss/theme/variables' as *;
 
-html, body {
-  overflow-x: hidden;
-  height: 100%;
+// Sin height:100% ni overflow en <html>: así el scroll es el de la ventana
+// (en el móvil la barra del navegador se esconde al bajar y los anclajes van bien).
+html { overflow-x: clip; }
+body {
+  overflow-x: hidden; // navegadores antiguos sin "clip"
+  overflow-x: clip;
   margin: 0;
   background: $color-white;
   display: flex;

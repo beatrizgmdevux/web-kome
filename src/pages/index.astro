@@ -5,6 +5,9 @@ import Reviews from '@/components/Reviews.astro';
 import Faq from '@/components/Faq.astro';
 import rawMenu from '@/data/menu.json';
 import { GLOVO_URL, ORDER_URL } from '@/data/site';
+import { BUSINESS } from '@/data/business';
+import OpenStatus from '@/components/OpenStatus.astro';
+import MobileActionBar from '@/components/MobileActionBar.astro';
 
 const pageTitle = "Camperos y pollo asado en Torremolinos · Para llevar y a domicilio | Kome Kome";
 const pageDescription = "Camperos malagueños, burgers y pollo asado en Torremolinos, junto al Parque de la Batería. Pide online para recoger o a domicilio con Glovo.";
@@ -195,17 +198,37 @@ function normalizeItem(it: Item): ProcessedItem {
 <BaseLayout title={pageTitle} description={pageDescription} withMenuSchema>
   <section class="hero hero--product" aria-labelledby="hero-title">
     <div class="hero-copy">
+      <OpenStatus />
       <h1 id="hero-title">
         <span class="eyebrow">Asador de pollos Kome Kome · Torremolinos</span>
         <span class="hero-title__slogan">Tu próximo<br />antojo está aquí.</span>
       </h1>
       <p class="hero-description">Camperos bien cargados, burgers y pollo asado. Pide online y recógelo junto al Parque de la Batería, o pídelo a domicilio.</p>
-      <div class="hero-actions">
-        <Button href={ORDER_URL} variant="primary" target="_blank" rel="noopener" children="Pedir online ↗" />
-        <Button href="/#carta" variant="secondary" children="Ver la carta" />
+      <!-- Nota de Google: se rellena con los datos reales de la ficha (misma función que las reseñas). Si no cargan, no se muestra. -->
+      <a class="hero-rating" id="hero-rating" href="#resenas" hidden></a>
+      <div class="hero-actions hero-actions--order" id="hero-actions">
+        <a class="btn primary" href={ORDER_URL} target="_blank" rel="noopener"><span>Recoger<small>Pide online ↗</small></span></a>
+        <a class="btn secondary" href={GLOVO_URL} target="_blank" rel="noopener"><span>A domicilio<small>con Glovo ↗</small></span></a>
+        <a class="btn tertiary hero-call" href={`tel:${BUSINESS.telephone}`}>Llamar · {BUSINESS.telephoneDisplay}</a>
       </div>
-      <p class="pickup-note">Recogida en el local · <a href={GLOVO_URL} target="_blank" rel="noopener">A domicilio con Glovo ↗</a></p>
+      <p class="pickup-note"><a href="#carta">Ver la carta ↓</a></p>
     </div>
+    <script is:inline>
+      (function () {
+        window.kkReviewsData = fetch('/.netlify/functions/reviews')
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+        window.kkReviewsData.then(function (d) {
+          var el = document.getElementById('hero-rating');
+          if (!el || !d || !d.rating) return;
+          var nota = Number(d.rating).toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+          var total = Number(d.user_ratings_total || 0);
+          el.innerHTML = '<span class="hero-rating__stars" aria-hidden="true">★</span> <strong>' + nota + '</strong> en Google' +
+            (total ? ' · ' + total.toLocaleString('es-ES') + ' reseñas' : '');
+          el.hidden = false;
+        });
+      })();
+    </script>
     <figure class="hero-product">
       <img src="/products/sibarita-960.webp" srcset="/products/sibarita-480.webp 480w, /products/sibarita-960.webp 960w" sizes="(max-width: 767px) calc(100vw - 32px), 50vw" width="960" height="720" alt="Campero Sibarita con pollo asado, mayonesa trufada, col, cebolla caramelizada y huevo frito" fetchpriority="high" />
       <span class="hero-product__badge">Novedad</span>
@@ -351,189 +374,71 @@ function normalizeItem(it: Item): ProcessedItem {
     ))}
   </section>
 
-  <!-- 
-    FUNCIONALIDAD JAVASCRIPT DE LA CARTA
-    ================================================================
-    Script que maneja:
-    - Scroll suave entre secciones
-    - Scrollspy (activación automática de pestañas)
-    - Navegación horizontal automática de chips
-    - Cálculo dinámico de alturas sticky
-    - Intersection Observer para resaltado de secciones
+  <!--
+    CARTA EN PESTAÑAS
+    Sin JavaScript se ve la carta entera (y Google la lee entera). Con JS se
+    muestra una categoría cada vez: en el móvil la página pasa de ~6.000 px a
+    lo que ocupe la categoría elegida.
   -->
   <script is:inline>
   (function () {
-    // Detecta preferencia de movimiento reducido
-    const prefersNoMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var carta = document.getElementById('carta');
+    var nav = carta && carta.querySelector('.menu-nav');
+    var sections = carta ? Array.prototype.slice.call(carta.querySelectorAll('.category-section[id]')) : [];
+    if (!nav || !sections.length) return;
+    var ids = sections.map(function (s) { return s.id; });
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+    var noMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    carta.classList.add('menu--tabs');
 
-    // Selecciona elementos clave del DOM
-    const siteHeader = document.querySelector('.site-header');
-    const chipsNav = document.querySelector('.menu-nav.sticky-header');
-    const navLinks = Array.from(document.querySelectorAll('.menu-nav a[href^="#"]'));
-    const sections = Array.from(document.querySelectorAll('.category-section[id]'));
-
-    if (!navLinks.length || !sections.length) return;
-
-    /**
-     * GESTIÓN DE ALTURAS DINÁMICAS
-     * Expone --chips-h y --sticky-total (usada por scroll-margin-top en el CSS
-     * de .category-section) y devuelve el offset total en px.
-     */
-    const setStickyVars = () => {
-      const headerH = siteHeader?.offsetHeight ?? 0;
-      const chipsH = chipsNav?.offsetHeight ?? 0;
-      const total = headerH + chipsH;
-
-      document.documentElement.style.setProperty('--chips-h', `${chipsH}px`);
-      document.documentElement.style.setProperty('--sticky-total', `${total}px`);
-
-      return total;
-    };
-
-    /**
-     * MAPEADO DE NAVEGACIÓN
-     */
-    const linksMap = new Map();
-    navLinks.forEach((a) => {
-      const href = a.getAttribute('href') || '';
-      const id = href.startsWith('#') ? href.slice(1) : '';
-      if (id) linksMap.set(id, a);
-    });
-
-    /**
-     * GESTIÓN DE ESTADO ACTIVO (chips de navegación)
-     */
-    const scrollChipIntoView = (link) => {
-      if (!link) return;
-      if (!chipsNav) return;
-      const left = link.getBoundingClientRect().left - chipsNav.getBoundingClientRect().left + chipsNav.scrollLeft;
-      chipsNav.scrollTo({ left: left - (chipsNav.clientWidth - link.offsetWidth) / 2, behavior: prefersNoMotion ? 'auto' : 'smooth' });
-    };
-
-    let currentActiveId = null;
-
-    const setActive = (id) => {
-      if (!id || id === currentActiveId || !linksMap.has(id)) return;
-      currentActiveId = id;
-
-      let activeLink = null;
-      linksMap.forEach((link, key) => {
-        const isActive = key === id;
-        link.classList.toggle('active', isActive);
-        if (isActive) {
-          link.setAttribute('aria-current', 'true');
-          activeLink = link;
-        } else {
-          link.removeAttribute('aria-current');
-        }
-      });
-
-      if (activeLink) scrollChipIntoView(activeLink);
-    };
-
-    /**
-     * NAVEGACIÓN POR CLIC
-     * Usa scrollIntoView nativo: respeta el scroll-margin-top que ya
-     * tienen las .category-section en el CSS, sin cálculos manuales de píxeles.
-     */
-    let isScrollingFromClick = false;
-    let clickTimeout = null;
-
-    navLinks.forEach((a) => {
-      a.addEventListener('click', (e) => {
-        const href = a.getAttribute('href') || '';
-        const id = href.startsWith('#') ? href.slice(1) : '';
-        const target = id ? document.getElementById(id) : null;
-        if (!target) return;
-
-        e.preventDefault();
-
-        isScrollingFromClick = true;
-        setActive(id);
-        history.replaceState(null, '', `#${id}`);
-
-        target.scrollIntoView({
-          behavior: prefersNoMotion ? 'auto' : 'smooth',
-          block: 'start',
-        });
-
-        // Vuelve a dejar que el IntersectionObserver mande cuando termine el scroll
-        clearTimeout(clickTimeout);
-        clickTimeout = setTimeout(() => {
-          isScrollingFromClick = false;
-        }, 900);
-      });
-    });
-
-    /**
-     * SCROLLSPY - IntersectionObserver como única fuente de verdad
-     * Se reconstruye en resize para recalcular el offset del header sticky
-     * (importante en móvil, donde el alto del header puede variar).
-     */
-    let io = null;
-
-    const buildObserver = () => {
-      io?.disconnect();
-      const offset = setStickyVars();
-
-      io = new IntersectionObserver(
-        (entries) => {
-          // El callback solo trae las secciones cuyo estado CAMBIÓ en este
-          // instante, no la lista completa de lo que está visible ahora mismo.
-          // Por eso actualizamos la clase visual con esas entries...
-          entries.forEach((entry) => {
-            entry.target.classList.toggle('active-section', entry.isIntersecting);
-          });
-
-          if (isScrollingFromClick) return;
-
-          // ...pero para decidir el chip activo recalculamos en vivo, sobre
-          // TODAS las secciones, cuál de las que están visibles ahora mismo
-          // (ya con la clase actualizada arriba) está más arriba en pantalla.
-          // Así no dependemos de que en este evento concreto haya llegado
-          // una entry "de entrada": siempre miramos el estado real y actual.
-          let topId = null;
-          let topValue = Infinity;
-
-          sections.forEach((s) => {
-            if (s.classList.contains('active-section')) {
-              const top = s.getBoundingClientRect().top;
-              if (top < topValue) {
-                topValue = top;
-                topId = s.id;
-              }
-            }
-          });
-
-          if (topId) setActive(topId);
-        },
-        {
-          root: null,
-          rootMargin: `-${offset}px 0px -55% 0px`,
-          threshold: [0, 0.1, 0.5],
-        }
-      );
-
-      sections.forEach((s) => io.observe(s));
-    };
-
-    buildObserver();
-
-    window.addEventListener('load', buildObserver);
-    window.addEventListener('resize', buildObserver);
-
-    // Estado inicial: si se llega con un hash de categoría (ej. /#burgers),
-    // lo respetamos. Si no, dejamos que el IntersectionObserver decida en
-    // cuanto la carta entre en el viewport (ya no es lo primero que se ve).
-    if (location.hash) {
-      const id = location.hash.slice(1);
-      if (linksMap.has(id)) setActive(id);
+    function stickyOffset() {
+      var h = document.querySelector('.site-header');
+      return (h ? h.offsetHeight : 0) + nav.offsetHeight;
     }
+    document.documentElement.style.setProperty('--sticky-total', stickyOffset() + 'px');
+
+    function show(id, scroll) {
+      if (ids.indexOf(id) === -1) return false;
+      sections.forEach(function (s) { s.classList.toggle('is-active', s.id === id); });
+      links.forEach(function (a) {
+        var on = a.getAttribute('href') === '#' + id;
+        a.classList.toggle('active', on);
+        if (on) {
+          a.setAttribute('aria-current', 'true');
+          nav.scrollTo({ left: a.parentElement.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: noMotion ? 'auto' : 'smooth' });
+        } else a.removeAttribute('aria-current');
+      });
+      if (scroll) {
+        // Lleva al principio de la categoría si el usuario está más abajo o viene de otro sitio de la página
+        var top = carta.querySelector('#' + id).getBoundingClientRect().top + window.scrollY - stickyOffset() - 8;
+        if (scroll === 'always' || window.scrollY > top) window.scrollTo({ top: top, behavior: noMotion ? 'auto' : 'smooth' });
+      }
+      return true;
+    }
+
+    // Cualquier enlace a una categoría (pestañas, destacados, preguntas frecuentes...)
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[href*="#"]');
+      if (!a) return;
+      var href = a.getAttribute('href');
+      var id = href.slice(href.indexOf('#') + 1);
+      if (href.charAt(0) !== '#' && href.indexOf('/#') !== 0) return;
+      var fromNav = nav.contains(a);
+      if (show(id, fromNav ? true : 'always')) {
+        e.preventDefault();
+        history.replaceState(null, '', '#' + id);
+      }
+    });
+
+    var initial = location.hash.slice(1);
+    if (!show(initial, 'always')) show(ids[0], false);
   })();
   </script>
 
   <Reviews />
 
   <Faq />
+
+  <MobileActionBar />
 
 </BaseLayout>
