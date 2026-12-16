@@ -79,3 +79,25 @@
   body.has-action-bar footer { padding-bottom: 5.5rem; }
 }
 @media (prefers-reduced-motion: reduce) { .action-bar { transition: none; } }
+
+/* Carta: destacados con foto al principio de cada pestaña */
+.menu-photos { margin: 0 0 1.5rem; }
+.menu-photos__title { margin: 0 0 .6rem; font-size: .72rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: $color-primary-text; }
+.menu-photos__row {
+  list-style: none; margin: 0; padding: 0 0 .25rem;
+  display: flex; gap: .9rem; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+.menu-photo {
+  flex: 0 0 300px; scroll-snap-align: start; background: $color-cream; border-radius: .9rem; overflow: hidden;
+  img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+  &__body { padding: .7rem .85rem .85rem; }
+  &__head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; font-size: 1rem; strong { font-weight: 800; } span { font-weight: 700; white-space: nowrap; } .badge { margin-left: .4rem; } }
+  p { margin: .3rem 0 0; font-size: .8rem; line-height: 1.4; color: $color-grey-description; @include clamp-lines(2); }
+}
+@include mq-mobile {
+  .menu-photos { margin-inline: -1rem; }
+  .menu-photos__title { margin-inline: 1rem; }
+  .menu-photos__row { padding-inline: 1rem; scroll-padding-inline: 1rem; gap: .75rem; }
+  .menu-photo { flex-basis: 74%; }
+}
