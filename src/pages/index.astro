@@ -33,6 +33,9 @@ const featured = [
 // Solo fotos reales (public/products/<imagen>-480/960.webp). Nombre, precio e
 // ingredientes salen de menu.json: aquí solo se elige el plato y su foto.
 const PHOTO_PICKS: Record<string, { name: string; image: string }[]> = {
+  'Nuestro fuerte': [
+    { name: 'Pollo asado', image: 'pollo-asado' },
+  ],
   'Nuestros camperos': [
     { name: 'Como una cabra!!', image: 'como-una-cabra' },
     { name: 'Yankee', image: 'yankee' },
@@ -40,7 +43,12 @@ const PHOTO_PICKS: Record<string, { name: string; image: string }[]> = {
   ],
   'Para compartir': [
     { name: 'Patatas gochas', image: 'patatas-gochas' },
+    { name: 'Patatas Kome Kome', image: 'patatas-kome-kome' },
     { name: 'Pollo cajún', image: 'pollo-cajun' },
+  ],
+  'Entrepanes': [
+    { name: 'Alobaito', image: 'alobaito' },
+    { name: 'Shawarma', image: 'shawarma' },
   ],
   'Burgers': [
     { name: 'Ibérica', image: 'iberica' },
