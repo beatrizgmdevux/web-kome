@@ -111,23 +111,28 @@ html.has-announcement-open body {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    opacity: .7;
-    // Copos a distintos tamaños y posiciones, solo en la parte de arriba
-    background-image:
-      radial-gradient(circle at 12% 14%, $color-cream 0 2px, transparent 3px),
-      radial-gradient(circle at 24% 34%, $color-primary 0 3px, transparent 4px),
-      radial-gradient(circle at 8% 52%, $color-cream 0 1.5px, transparent 2.5px),
-      radial-gradient(circle at 33% 8%, $color-cream 0 1px, transparent 2px),
-      radial-gradient(circle at 70% 10%, $color-primary 0 2px, transparent 3px),
-      radial-gradient(circle at 82% 30%, $color-cream 0 2.5px, transparent 3.5px),
-      radial-gradient(circle at 92% 12%, $color-cream 0 1px, transparent 2px),
-      radial-gradient(circle at 76% 50%, $color-cream 0 1.5px, transparent 2.5px),
-      radial-gradient(circle at 90% 62%, $color-primary 0 2px, transparent 3px),
-      radial-gradient(circle at 18% 70%, $color-primary 0 1.5px, transparent 2.5px),
-      radial-gradient(circle at 62% 24%, $color-cream 0 1px, transparent 2px),
-      radial-gradient(circle at 40% 44%, $color-cream 0 1px, transparent 2px);
-    background-size: 100% 260px;
-    background-repeat: no-repeat;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .flake {
+    position: absolute;
+    top: -10px;
+    left: var(--x);
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: $color-cream;
+    opacity: .85;
+    animation: kk-snow var(--d) linear var(--delay) infinite;
+
+    &--teal { background: $color-primary; }
+  }
+
+  // Sin animación para quien la tiene desactivada en su dispositivo:
+  // los copos se quedan quietos repartidos por la parte de arriba.
+  @media (prefers-reduced-motion: reduce) {
+    .flake { animation: none; top: calc(var(--x) * 2.2); }
   }
 
   .announcement-modal__image {
@@ -146,7 +151,8 @@ html.has-announcement-open body {
     margin-bottom: $space-4;
   }
 
-  .announcement-modal__content { position: relative; }
+  .announcement-modal__content { position: relative; z-index: 1; }
+  .announcement-modal__image, .announcement-modal__title { z-index: 1; }
 }
 
 .xmas-hours {
@@ -193,4 +199,10 @@ html.has-announcement-open body {
   font-size: 1.4rem;
   letter-spacing: .03em;
   color: $color-cream;
+}
+
+@keyframes kk-snow {
+  0%   { transform: translate(0, 0); }
+  50%  { transform: translate(var(--drift), 300px); }
+  100% { transform: translate(0, 640px); }
 }

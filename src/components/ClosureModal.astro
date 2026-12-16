@@ -31,6 +31,20 @@ interface Props {
 
 const { id, title, message, startDate, endDate, icon = '🌴', variant = 'default', image } = Astro.props;
 const hasSlot = Astro.slots.has('default');
+
+// Copos de nieve para la variante navideña: posición, tamaño, color, duración y
+// retraso distintos para que la caída no se vea repetitiva.
+const flakes = Array.from({ length: 34 }, (_, i) => {
+  const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1;
+  return {
+    left: Math.round(r(1) * 100),
+    size: (2 + r(2) * 3.5).toFixed(1),
+    teal: r(3) > 0.7,
+    dur: (7 + r(4) * 7).toFixed(1),
+    delay: (-r(5) * 14).toFixed(1),
+    drift: Math.round((r(6) - 0.5) * 40),
+  };
+});
 ---
 
 <div
@@ -56,7 +70,16 @@ const hasSlot = Astro.slots.has('default');
       <span aria-hidden="true">&times;</span>
     </button>
 
-    {variant === 'navidad' && <div class="announcement-modal__snow" aria-hidden="true"></div>}
+    {variant === 'navidad' && (
+      <div class="announcement-modal__snow" aria-hidden="true">
+        {flakes.map((f) => (
+          <span
+            class:list={['flake', { 'flake--teal': f.teal }]}
+            style={`--x:${f.left}%;--s:${f.size}px;--d:${f.dur}s;--delay:${f.delay}s;--drift:${f.drift}px`}
+          />
+        ))}
+      </div>
+    )}
     {image
       ? <img class="announcement-modal__image" src={image} alt="" width="127" height="176" />
       : <div class="announcement-modal__icon" aria-hidden="true">{icon}</div>}
