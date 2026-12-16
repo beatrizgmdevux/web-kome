@@ -36,8 +36,6 @@ export const BUSINESS = {
   // respecto al horario normal. Google lo lee con validFrom/validThrough,
   // así que puede quedarse aunque pase la fecha; bórralo cuando ya no aplique.
   specialHours: [
-    { from: '2026-12-20', to: '2026-12-20', opens: '12:00', closes: '16:00' },
-    { from: '2026-12-20', to: '2026-12-20', opens: '20:00', closes: '23:00' },
     { from: '2026-12-21', to: '2026-12-21', opens: '12:00', closes: '16:00' },
     { from: '2026-12-21', to: '2026-12-21', opens: '20:00', closes: '23:00' },
     { from: '2026-12-22', to: '2026-12-22', opens: '12:00', closes: '16:00' },
@@ -47,7 +45,7 @@ export const BUSINESS = {
     { from: '2026-12-24', to: '2027-01-06', opens: '00:00', closes: '00:00' },
   ],
   specialHoursText:
-    'Horario especial de Navidad 2026: lunes 14 y martes 15 de diciembre cerrado; del miércoles 16 al martes 22 de diciembre, todos los días de 12:00 a 16:00 y de 20:00 a 23:00; miércoles 23 de diciembre solo de 12:00 a 16:00. Cerrado por vacaciones del 24 de diciembre al 6 de enero; volvemos el miércoles 7 de enero de 2027.',
+    'Horario especial de Navidad 2026: del miércoles 16 al sábado 19 de diciembre, de 12:00 a 16:00 y de 20:00 a 23:00; domingo 20, solo de 12:00 a 16:00; lunes 21 y martes 22, de 12:00 a 16:00 y de 20:00 a 23:00; miércoles 23, solo de 12:00 a 16:00. Cerrado por vacaciones del 24 de diciembre al 6 de enero; volvemos el jueves 7 de enero de 2027.',
 };
 
 type Price = string | Record<string, string>;
