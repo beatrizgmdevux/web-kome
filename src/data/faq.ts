@@ -51,8 +51,8 @@ export const FAQS: Faq[] = [
   },
   {
     question: '¿Qué es un campero?',
-    answer: `El campero es un bocadillo típico de Málaga, hecho con pan redondo tostado a la plancha y bien cargado. El clásico lleva jamón york, queso, lechuga, tomate, cebolla y mayonesa. En Kome Kome tenemos ${camperos} variedades, desde el clásico mixto hasta camperos con pollo asado de la casa.`,
-    answerHtml: `El campero es un bocadillo típico de Málaga, hecho con pan redondo tostado a la plancha y bien cargado. El clásico lleva jamón york, queso, lechuga, tomate, cebolla y mayonesa. En Kome Kome tenemos <a href="/#nuestros-camperos">${camperos} variedades</a>, desde el clásico mixto hasta camperos con pollo asado de la casa.`,
+    answer: `El campero es un bocadillo típico de Málaga, hecho con pan redondo tostado al grill y bien cargado. El clásico lleva jamón york, queso, lechuga, tomate, cebolla y mayonesa. En Kome Kome tenemos ${camperos} variedades, desde el clásico mixto hasta camperos con pollo asado de la casa.`,
+    answerHtml: `El campero es un bocadillo típico de Málaga, hecho con pan redondo tostado al grill y bien cargado. El clásico lleva jamón york, queso, lechuga, tomate, cebolla y mayonesa. En Kome Kome tenemos <a href="/#nuestros-camperos">${camperos} variedades</a>, desde el clásico mixto hasta camperos con pollo asado de la casa.`,
   },
   {
     question: '¿Kome Kome, Come Come o Komo Komo?',
