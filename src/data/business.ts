@@ -24,6 +24,7 @@ export const BUSINESS = {
   longitude: -4.5090629,
   mapsUrl: 'https://www.google.com/maps/place/Asador+de+pollos+Kome+Kome/@36.6146154,-4.5090629,17z/data=!4m6!3m5!1s0xd72fb8856eebdc1:0xf399a48f9f5e2c92!8m2!3d36.6146154!4d-4.5090629!16s%2Fg%2F1q5bp42zn',
   instagram: 'https://www.instagram.com/komekomehamb/',
+  facebook: 'https://www.facebook.com/komekomeburger',
   orderUrl: ORDER_URL,
   glovoUrl: GLOVO_URL,
   // Horario: miércoles a sábado mediodía y noche, domingo solo mediodía.
@@ -100,7 +101,15 @@ export function restaurantSchema({ withMenu = false } = {}) {
     description: BUSINESS.description,
     url: `${SITE_URL}/`,
     logo: `${SITE_URL}/NuevoLogoBlack640px.png`,
-    image: [`${SITE_URL}/pollo.jpg`, `${SITE_URL}/products/sibarita-960.webp`],
+    // Fotos reales de producto (las mismas que la carta): ayudan a Google y a los
+    // asistentes de IA a asociar el local con camperos, burgers y pollo asado.
+    image: [
+      `${SITE_URL}/products/como-una-cabra-960.webp`,
+      `${SITE_URL}/products/pollo-mixto-960.webp`,
+      `${SITE_URL}/products/iberica-960.webp`,
+      `${SITE_URL}/products/patatas-gochas-960.webp`,
+      `${SITE_URL}/pollo.jpg`,
+    ],
     telephone: BUSINESS.telephone,
     email: BUSINESS.email,
     priceRange: '€',
@@ -134,8 +143,8 @@ export function restaurantSchema({ withMenu = false } = {}) {
       opens: h.opens,
       closes: h.closes,
     })),
-    sameAs: [BUSINESS.instagram, BUSINESS.mapsUrl],
-    potentialAction: {
+    sameAs: [BUSINESS.instagram, BUSINESS.facebook, BUSINESS.mapsUrl],
+    potentialAction: [{
       '@type': 'OrderAction',
       target: {
         '@type': 'EntryPoint',
@@ -147,7 +156,22 @@ export function restaurantSchema({ withMenu = false } = {}) {
         ],
       },
       deliveryMethod: 'https://schema.org/OnSitePickup',
-    },
+    }, {
+      // Reparto a domicilio a través de Glovo (solo texto/enlace, sin logo).
+      '@type': 'OrderAction',
+      name: 'Pedir a domicilio con Glovo',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: BUSINESS.glovoUrl,
+        inLanguage: 'es',
+        actionPlatform: [
+          'https://schema.org/DesktopWebPlatform',
+          'https://schema.org/MobileWebPlatform',
+          'https://schema.org/IOSPlatform',
+          'https://schema.org/AndroidPlatform',
+        ],
+      },
+    }],
     hasMenu: withMenu ? menuSchema() : `${SITE_URL}/#carta`,
   };
 }
