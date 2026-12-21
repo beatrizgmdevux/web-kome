@@ -41,12 +41,11 @@ export const BUSINESS = {
     { from: '2026-12-21', to: '2026-12-21', opens: '20:00', closes: '23:00' },
     { from: '2026-12-22', to: '2026-12-22', opens: '12:00', closes: '16:00' },
     { from: '2026-12-22', to: '2026-12-22', opens: '20:00', closes: '23:00' },
-    { from: '2026-12-23', to: '2026-12-23', opens: '12:00', closes: '16:00' },
     // Cerrado por vacaciones (00:00 a 00:00 = cerrado todo el día).
-    { from: '2026-12-24', to: '2027-01-06', opens: '00:00', closes: '00:00' },
+    { from: '2026-12-23', to: '2027-01-06', opens: '00:00', closes: '00:00' },
   ],
   specialHoursText:
-    'Horario especial de Navidad 2026: del miércoles 16 al sábado 19 de diciembre, de 12:00 a 16:00 y de 20:00 a 23:00; domingo 20, solo de 12:00 a 16:00; lunes 21 y martes 22, de 12:00 a 16:00 y de 20:00 a 23:00; miércoles 23, solo de 12:00 a 16:00. Cerrado por vacaciones del 24 de diciembre al 6 de enero; volvemos el jueves 7 de enero de 2027.',
+    'Horario especial de Navidad 2026: del miércoles 16 al sábado 19 de diciembre, de 12:00 a 16:00 y de 20:00 a 23:00; domingo 20, solo de 12:00 a 16:00; lunes 21 y martes 22, de 12:00 a 16:00 y de 20:00 a 23:00 (el martes 22 es el último día del año). Cerrado por vacaciones del miércoles 23 de diciembre al 6 de enero; volvemos el jueves 7 de enero de 2027.',
 };
 
 type Price = string | Record<string, string>;
